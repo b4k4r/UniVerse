@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.universeapp.student"
-    compileSdk = flutter.compileSdkVersion
+    // A dependency needs compileSdk 37; targetSdk stays at the Flutter default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
