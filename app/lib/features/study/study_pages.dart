@@ -70,7 +70,6 @@ class SubjectsPage extends StatelessWidget {
           for (final x in s.store.subjects)
             ItemRow(
               title: x.name,
-              tone: UvTone.parse(x.color).color,
               icon: '▤',
               details: [Small(x.teacher.isEmpty ? 'No teacher entered' : x.teacher)],
               actions: modActions(context, 'subjects', x.id),

@@ -64,6 +64,28 @@ and Storage, against the local stack:
 The test refuses to run unless `SUPABASE_URL` is the local stack (it creates
 throw-away accounts).
 
+### Visual parity with the legacy web app
+```bash
+node tools/parity/legacy_shots.mjs /tmp/parity/legacy        # headless Chrome, legacy demo data
+cd app && SHOTS_DIR=/tmp/parity/app flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/parity_shots_test.dart --dart-define-from-file=env/local.json -d emulator-5554
+```
+Both capture all 27 pages at the Pixel 7 AVD viewport (411×914 dp, dpr 2.625)
+with legacy `seed()` data, for side-by-side review. Expected differences:
+- Android's status bar.
+- Symbol glyphs (▤ ▦ ◷ ⌂) come from each platform's fallback font.
+- Device-only demo text in legacy ("Sample data is editable", the install card,
+  "Personal edition").
+
+Fixed through this review:
+- Inter is now bundled, and Material's default letter-spacing is reset.
+- The bottom nav sat mid-screen on short pages.
+- Nav pill width.
+- Row tint (legacy CSS order makes `.item` white).
+- `.mini` buttons are plain outside rows.
+- Emoji `✳` replaced by a drawn mark.
+- Empty calculator result line removed.
+
 Widget tests use `MemoryLocalDb` (SQLite I/O cannot complete inside the test
 framework's fake-async zone); data-layer tests use real SQLite via sqflite_common_ffi.
 After each module the screens are also exercised on the Android emulator against

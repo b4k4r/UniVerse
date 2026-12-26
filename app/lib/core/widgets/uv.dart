@@ -31,23 +31,62 @@ class UvHero extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(children: [
-        const Positioned(
-          right: 20,
-          top: -34,
-          child: Text('✳', style: TextStyle(fontSize: 100, color: UvColors.heroMark, height: 1.2)),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            FractionallySizedBox(widthFactor: .85, child: Text(title, style: UvText.heroTitle)),
-            const SizedBox(height: 6),
-            Text(subtitle, style: UvText.p),
-          ]),
-        ),
-      ]),
+      child: Stack(
+        children: [
+          // `.hero:after{content:"✳";color:#fff8}`. Drawn rather than typed:
+          // Android renders U+2733 with the colour-emoji font, ignoring color/VS15.
+          const Positioned(
+            right: 56 - 36,
+            top: 45 - 36,
+            child: CustomPaint(size: Size(72, 72), painter: _HeroMark()),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FractionallySizedBox(widthFactor: .85, child: Text(title, style: UvText.heroTitle)),
+                const SizedBox(height: 6),
+                Text(subtitle, style: UvText.p),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
+}
+
+class _HeroMark extends CustomPainter {
+  const _HeroMark({this.color = UvColors.heroMark, this.stroke = 4.5});
+  final Color color;
+  final double stroke;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 2;
+    final d = r * 0.7071;
+    // One path, stroked once, so crossings don't double the alpha.
+    final path = Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..lineTo(c.dx, c.dy + r)
+      ..moveTo(c.dx - r, c.dy)
+      ..lineTo(c.dx + r, c.dy)
+      ..moveTo(c.dx - d, c.dy - d)
+      ..lineTo(c.dx + d, c.dy + d)
+      ..moveTo(c.dx + d, c.dy - d)
+      ..lineTo(c.dx - d, c.dy + d);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// `section(title, action, label)` — heading with optional link button.
@@ -61,10 +100,12 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 11),
-      child: Row(children: [
-        Expanded(child: Text(title, style: UvText.section)),
-        if (onAction != null) UvButton.link(actionLabel, onAction),
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: UvText.section)),
+          if (onAction != null) UvButton.link(actionLabel, onAction),
+        ],
+      ),
     );
   }
 }
@@ -74,15 +115,9 @@ enum UvButtonKind { primary, secondary, link, back }
 /// `btn(label, action, cls)` — `.primary`, `.secondary`, `.link`, `.back`.
 class UvButton extends StatelessWidget {
   const UvButton(this.label, this.onTap, {super.key, this.kind = UvButtonKind.primary, this.full = false});
-  const UvButton.secondary(this.label, this.onTap, {super.key, this.full = false})
-      : kind = UvButtonKind.secondary;
-  const UvButton.link(this.label, this.onTap, {super.key})
-      : kind = UvButtonKind.link,
-        full = false;
-  const UvButton.back(this.onTap, {super.key})
-      : label = '‹',
-        kind = UvButtonKind.back,
-        full = false;
+  const UvButton.secondary(this.label, this.onTap, {super.key, this.full = false}) : kind = UvButtonKind.secondary;
+  const UvButton.link(this.label, this.onTap, {super.key}) : kind = UvButtonKind.link, full = false;
+  const UvButton.back(this.onTap, {super.key}) : label = '‹', kind = UvButtonKind.back, full = false;
 
   final String label;
   final VoidCallback? onTap;
@@ -99,8 +134,10 @@ class UvButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-            child: Text(label,
-                style: const TextStyle(color: UvColors.indigo, fontWeight: FontWeight.w700, fontSize: 14.1)),
+            child: Text(
+              label,
+              style: const TextStyle(color: UvColors.indigo, fontWeight: FontWeight.w700, fontSize: 14.1),
+            ),
           ),
         );
       case UvButtonKind.back:
@@ -111,9 +148,12 @@ class UvButton extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(12),
             child: const SizedBox(
-                width: 38,
-                height: 44,
-                child: Center(child: Text('‹', style: TextStyle(fontSize: 30, color: UvColors.ink, height: 1)))),
+              width: 38,
+              height: 44,
+              child: Center(
+                child: Text('‹', style: TextStyle(fontSize: 30, color: UvColors.ink, height: 1)),
+              ),
+            ),
           ),
         );
       case UvButtonKind.primary:
@@ -136,12 +176,15 @@ class UvButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Flexible(
-                        child: Text(label,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                color: primary ? Colors.white : UvColors.ink,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16)),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: primary ? Colors.white : UvColors.ink,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -176,12 +219,31 @@ class Tile extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 98),
           padding: const EdgeInsets.all(13),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (icon != null) ...[Text(icon!, style: const TextStyle(fontSize: 24, height: 1.2)), const SizedBox(height: 8)],
-            Text(title, style: UvText.strong),
-            if (desc != null && desc!.isNotEmpty) ...[const SizedBox(height: 8), Text(desc!, style: UvText.small)],
-            ?child,
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (icon != null) ...[
+                // `✳` would render as the colour emoji on Android (see UvHero).
+                if (icon == '✳')
+                  const SizedBox(
+                    height: 28.8,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: CustomPaint(
+                        size: Size(19, 19),
+                        painter: _HeroMark(color: UvColors.ink, stroke: 1.6),
+                      ),
+                    ),
+                  )
+                else
+                  Text(icon!, style: const TextStyle(fontSize: 24, height: 1.2)),
+                const SizedBox(height: 8),
+              ],
+              Text(title, style: UvText.strong),
+              if (desc != null && desc!.isNotEmpty) ...[const SizedBox(height: 8), Text(desc!, style: UvText.small)],
+              ?child,
+            ],
+          ),
         ),
       ),
     );
@@ -204,9 +266,16 @@ class MetricTile extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.only(top: 8),
-        child: Text('$value',
-            style: const TextStyle(
-                fontSize: 32, height: 1, fontWeight: FontWeight.w800, letterSpacing: -1.9, color: UvColors.ink)),
+        child: Text(
+          '$value',
+          style: const TextStyle(
+            fontSize: 32,
+            height: 1,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1.9,
+            color: UvColors.ink,
+          ),
+        ),
       ),
     );
   }
@@ -230,7 +299,11 @@ class UvGrid extends StatelessWidget {
         cells.add(Expanded(child: idx < children.length ? children[idx] : const SizedBox()));
       }
       if (rows.isNotEmpty) rows.add(SizedBox(height: spacing));
-      rows.add(IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells)));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
+        ),
+      );
     }
     return Column(children: rows);
   }
@@ -249,7 +322,11 @@ class EmptyState extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(color: UvColors.emptyBg, borderRadius: BorderRadius.circular(16)),
-        child: Text(text, textAlign: TextAlign.center, style: UvText.body.copyWith(color: UvColors.muted)),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: UvText.body.copyWith(color: UvColors.muted),
+        ),
       ),
     );
   }
@@ -299,7 +376,6 @@ class ItemRow extends StatelessWidget {
     required this.title,
     this.details = const [],
     this.actions = const [],
-    this.tone,
     this.icon,
     this.leading,
     this.done = false,
@@ -307,7 +383,6 @@ class ItemRow extends StatelessWidget {
   final String title;
   final List<Widget> details;
   final List<Widget> actions;
-  final Color? tone;
   final String? icon;
   final Widget? leading;
   final bool done;
@@ -317,28 +392,37 @@ class ItemRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
-        color: done ? UvColors.itemDone : (tone ?? UvColors.paper),
+        // Legacy passes a colour class (`item lav`), but `.item{background:paper}`
+        // comes later in style.css and wins, so rows always render paper/white.
+        color: done ? UvColors.itemDone : UvColors.paper,
         border: Border.all(color: UvColors.line),
         borderRadius: BorderRadius.circular(UvRadius.item),
       ),
-      child: Row(children: [
-        if (leading != null) ...[leading!, const SizedBox(width: 9)],
-        if (icon != null) ...[
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: UvColors.lav, borderRadius: BorderRadius.circular(12)),
-            child: Text(icon!, style: const TextStyle(fontSize: 20, height: 1.1)),
-          ),
-          const SizedBox(width: 9),
-        ],
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: UvText.strong),
-            ...details,
-          ]),
+      child: _ItemScope(
+        child: Row(
+          children: [
+            if (leading != null) ...[leading!, const SizedBox(width: 9)],
+            if (icon != null) ...[
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: UvColors.lav, borderRadius: BorderRadius.circular(12)),
+                child: Text(icon!, style: const TextStyle(fontSize: 20, height: 1.1)),
+              ),
+              const SizedBox(width: 9),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: UvText.strong),
+                  ...details,
+                ],
+              ),
+            ),
+            for (final a in actions) ...[const SizedBox(width: 9), a],
+          ],
         ),
-        for (final a in actions) ...[const SizedBox(width: 9), a],
-      ]),
+      ),
     );
   }
 }
@@ -370,12 +454,15 @@ class MiniButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // CSS styles `.item .mini` only; elsewhere (doubt/mark/poll cards) the
+    // button keeps the global reset: no background, inherited 16px text.
+    final inItem = context.getInheritedWidgetOfExactType<_ItemScope>() != null;
     return Tooltip(
       message: label,
       child: Semantics(
         button: true, // label comes from the Tooltip
         child: Material(
-          color: UvColors.mini,
+          color: inItem ? UvColors.mini : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             onTap: onTap,
@@ -386,8 +473,11 @@ class MiniButton extends StatelessWidget {
                 width: 22,
                 height: 22,
                 child: Center(
-                    child: Text(_glyphs[label] ?? label,
-                        style: const TextStyle(fontSize: 17, height: 1, color: UvColors.ink))),
+                  child: Text(
+                    _glyphs[label] ?? label,
+                    style: TextStyle(fontSize: inItem ? 17 : 16, height: 1, color: UvColors.ink),
+                  ),
+                ),
               ),
             ),
           ),
@@ -395,6 +485,13 @@ class MiniButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Marks descendants as inside `.item` (see [MiniButton]).
+class _ItemScope extends InheritedWidget {
+  const _ItemScope({required super.child});
+  @override
+  bool updateShouldNotify(_ItemScope oldWidget) => false;
 }
 
 /// `.check` toggle used for tasks and bucket list.
@@ -438,11 +535,13 @@ class Subhead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Row(children: [
-        UvButton.back(onBack),
-        const SizedBox(width: 12),
-        Expanded(child: Text(title, style: UvText.pageTitle)),
-      ]),
+      child: Row(
+        children: [
+          UvButton.back(onBack),
+          const SizedBox(width: 12),
+          Expanded(child: Text(title, style: UvText.pageTitle)),
+        ],
+      ),
     );
   }
 }
@@ -460,25 +559,33 @@ class UvTabs extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 16),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: UvColors.tabsBg, borderRadius: BorderRadius.circular(13)),
-      child: LayoutBuilder(builder: (context, c) {
-        final buttons = [
-          for (final o in options)
-            _TabButton(label: o, active: o == active, onTap: () => onSelect(o)),
-        ];
-        // Like `overflow-x:auto` + `flex:1`: fill the width, scroll if too many.
-        final minWidth = options.length * 62.0;
-        if (minWidth <= c.maxWidth) {
-          return Row(children: [
-            for (var i = 0; i < buttons.length; i++) ...[if (i > 0) const SizedBox(width: 6), Expanded(child: buttons[i])]
-          ]);
-        }
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(children: [
-            for (var i = 0; i < buttons.length; i++) ...[if (i > 0) const SizedBox(width: 6), buttons[i]]
-          ]),
-        );
-      }),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final buttons = [
+            for (final o in options) _TabButton(label: o, active: o == active, onTap: () => onSelect(o)),
+          ];
+          // Like `overflow-x:auto` + `flex:1`: fill the width, scroll if too many.
+          final minWidth = options.length * 62.0;
+          if (minWidth <= c.maxWidth) {
+            return Row(
+              children: [
+                for (var i = 0; i < buttons.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(child: buttons[i]),
+                ],
+              ],
+            );
+          }
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < buttons.length; i++) ...[if (i > 0) const SizedBox(width: 6), buttons[i]],
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -499,12 +606,17 @@ class _TabButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Text(label,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                  color: active ? Colors.white : UvColors.muted, fontWeight: FontWeight.w700, fontSize: 14.4)),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              color: active ? Colors.white : UvColors.muted,
+              fontWeight: FontWeight.w700,
+              fontSize: 14.4,
+            ),
+          ),
         ),
       ),
     );
@@ -524,9 +636,10 @@ class Notice extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 12),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
       decoration: BoxDecoration(
-          color: error ? UvColors.peach : UvColors.notice, borderRadius: BorderRadius.circular(13)),
-      child: Text(text,
-          style: TextStyle(fontSize: 13.6, height: 1.5, color: error ? UvColors.ink : UvColors.indigo)),
+        color: error ? UvColors.peach : UvColors.notice,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Text(text, style: TextStyle(fontSize: 13.6, height: 1.5, color: error ? UvColors.ink : UvColors.indigo)),
     );
   }
 }
@@ -565,7 +678,10 @@ class UvChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
       decoration: BoxDecoration(color: UvColors.chip, borderRadius: BorderRadius.circular(999)),
-      child: Text(text, style: const TextStyle(fontSize: 12.8, fontWeight: FontWeight.w600, color: UvColors.ink)),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12.8, fontWeight: FontWeight.w600, color: UvColors.ink),
+      ),
     );
   }
 }
@@ -585,7 +701,8 @@ class ProgressBar extends StatelessWidget {
       child: FractionallySizedBox(
         widthFactor: value.isFinite ? value.clamp(0, 1) : 0,
         child: Container(
-            decoration: BoxDecoration(color: UvColors.barFill, borderRadius: BorderRadius.circular(999))),
+          decoration: BoxDecoration(color: UvColors.barFill, borderRadius: BorderRadius.circular(999)),
+        ),
       ),
     );
   }
@@ -598,9 +715,9 @@ class Wrap10 extends StatelessWidget {
   final double top;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: top),
-        child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: children),
-      );
+    padding: EdgeInsets.only(top: top),
+    child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: children),
+  );
 }
 
 /// `.label` field caption.
@@ -609,8 +726,10 @@ class FieldLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 14, bottom: 6),
-        child: Text(text,
-            style: const TextStyle(fontSize: 14.1, color: UvColors.muted, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.only(top: 14, bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 14.1, color: UvColors.muted, fontWeight: FontWeight.w600),
+    ),
+  );
 }

@@ -106,11 +106,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           },
           child: Scaffold(
             backgroundColor: UvColors.cream,
-            body: Stack(children: [
+            // expand: SingleChildScrollView shrink-wraps short pages, which
+            // would pull the bottom nav up to the end of the content.
+            body: Stack(fit: StackFit.expand, children: [
               SafeArea(
                 bottom: false,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
+                  // Default layout centres children; pages start at the top.
+                  layoutBuilder: (current, previous) =>
+                      Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
                   transitionBuilder: (child, anim) => FadeTransition(
                     opacity: Tween(begin: .6, end: 1.0).animate(anim),
                     child: SlideTransition(
@@ -282,8 +287,9 @@ class _BottomNav extends StatelessWidget {
             for (final (page, icon, label) in navItems)
               Expanded(
                 child: Center(
+                  // `.navbtn{flex:1;max-width:77px}`: fills its slot up to 77 px.
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 77),
+                    constraints: const BoxConstraints(maxWidth: 77, minWidth: 77),
                     child: Semantics(
                       button: true,
                       selected: s.nav.tab == page,

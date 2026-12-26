@@ -29,7 +29,7 @@ class MorePage extends StatelessWidget {
         Tile(title: 'Budget', desc: 'Manage your spending', icon: '◉', tone: UvColors.sage, onTap: () => nav.go(P.budget)),
         Tile(title: 'Calculator', desc: 'Everyday calculations', icon: '＋', tone: UvColors.lav,
             onTap: () => nav.go(P.calculator)),
-        Tile(title: 'Mini-games', desc: 'Take a short break', icon: '♟', tone: UvColors.blue, onTap: () => nav.go(P.games)),
+        Tile(title: 'Mini-games', desc: 'Take a short break', icon: '♟\uFE0E', tone: UvColors.blue, onTap: () => nav.go(P.games)),
         Tile(title: 'Bucket list', desc: 'Before graduation', icon: '✓', tone: UvColors.peach,
             onTap: () => nav.go(P.bucket)),
         Tile(title: 'Campus memories', desc: 'Keep special moments', icon: '▧', tone: UvColors.yellow,
@@ -247,7 +247,9 @@ class CalculatorPage extends StatelessWidget {
               decoration: BoxDecoration(color: UvColors.calcDisplay, borderRadius: BorderRadius.circular(20)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(c.display, key: const Key('expr'), textAlign: TextAlign.right, style: UvText.p),
-                Text(c.result,
+                // An empty `<div class="result">` has no height in legacy.
+                if (c.result.isNotEmpty)
+                  Text(c.result,
                     key: const Key('result'),
                     textAlign: TextAlign.right,
                     style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: -1.6)),

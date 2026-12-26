@@ -4,7 +4,7 @@ import 'tokens.dart';
 
 /// Text styles from style.css (base font-size 16px; mobile breakpoint values).
 abstract final class UvText {
-  static const _base = TextStyle(color: UvColors.ink, fontSize: 16, height: 1.25);
+  static const _base = TextStyle(fontFamily: 'Inter', color: UvColors.ink, fontSize: 16, height: 1.25, letterSpacing: 0);
 
   /// `.hero h1` on mobile: 1.85rem.
   static final heroTitle = _base.copyWith(
@@ -35,6 +35,31 @@ abstract final class UvText {
   static final body = _base;
 }
 
+/// Material 3 defaults add letter-spacing (0.1–0.5) and a 14px body; CSS uses
+/// `letter-spacing: normal` and a 16px base. Every inherited style is reset so
+/// text measures exactly like the legacy web app (e.g. tile titles don't wrap).
+TextTheme _textTheme() {
+  TextStyle? f(TextStyle? x) => x?.copyWith(letterSpacing: 0, color: UvColors.ink, fontFamily: 'Inter');
+  final t = Typography.material2021().black;
+  return TextTheme(
+    displayLarge: f(t.displayLarge),
+    displayMedium: f(t.displayMedium),
+    displaySmall: f(t.displaySmall),
+    headlineLarge: f(t.headlineLarge),
+    headlineMedium: f(t.headlineMedium),
+    headlineSmall: f(t.headlineSmall),
+    titleLarge: f(t.titleLarge),
+    titleMedium: f(t.titleMedium),
+    titleSmall: f(t.titleSmall),
+    bodyLarge: f(t.bodyLarge)?.copyWith(fontSize: 16, height: 1.25),
+    bodyMedium: f(t.bodyMedium)?.copyWith(fontSize: 16, height: 1.25),
+    bodySmall: f(t.bodySmall),
+    labelLarge: f(t.labelLarge),
+    labelMedium: f(t.labelMedium),
+    labelSmall: f(t.labelSmall),
+  );
+}
+
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: UvColors.indigo,
@@ -44,9 +69,10 @@ ThemeData buildTheme() {
   );
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'Inter',
     colorScheme: scheme,
     scaffoldBackgroundColor: UvColors.cream,
-    textTheme: const TextTheme().apply(bodyColor: UvColors.ink, displayColor: UvColors.ink),
+    textTheme: _textTheme(),
     splashFactory: InkSparkle.splashFactory,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

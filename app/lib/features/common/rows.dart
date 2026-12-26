@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/services.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/uv.dart';
 import '../../data/models/models.dart';
@@ -42,7 +41,6 @@ class ClassRow extends StatelessWidget {
     final s = context.svc;
     return ItemRow(
       title: s.store.subjectName(slot.subjectId),
-      tone: UvTone.parse(s.store.subjectColor(slot.subjectId)).color,
       icon: '▤',
       details: [Small('${fmtTime(slot.start)} – ${fmtTime(slot.end)}${slot.room.isNotEmpty ? ' · ${slot.room}' : ''}')],
       actions: actions ?? modActions(context, 'classes', slot.id),

@@ -52,4 +52,17 @@ void main() {
     expect(s.nav.back(), isTrue);
     expect(s.nav.page, P.planner);
   });
+
+  testWidgets('short pages: content at the top, bottom nav at the bottom', (tester) async {
+    final s = await testServices();
+    await pumpShell(tester, s);
+    for (final page in [P.bucket, P.home]) {
+      s.nav.go(page);
+      await tester.pumpAndSettle();
+      final nav = tester.getRect(find.text('Campus').last);
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(screen.height - nav.bottom, lessThan(30), reason: '$page: nav label must sit at the screen bottom');
+      expect(tester.getRect(find.text('UniVerse').first).top, lessThan(80), reason: '$page: page starts at the top');
+    }
+  });
 }

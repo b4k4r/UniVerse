@@ -45,7 +45,6 @@ class HomePage extends StatelessWidget {
       if (next != null)
         ItemRow(
           title: next.title,
-          tone: UvColors.lav,
           icon: '▦',
           details: [Small('${fmtDate(next.date)} · ${next.date == null ? 0 : daysUntil(next.date!)} days remaining')],
         )
