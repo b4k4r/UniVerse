@@ -47,7 +47,7 @@ class FakeCodec implements ImageCodec {
 
 /// Builds [Services] with no network: fake remote, memory blobs, signed-out
 /// Supabase client (only used by FeedService, which no-ops without a user).
-Future<Services> testServices() async {
+Future<Services> testServices({AuthService Function(GoTrueClient auth)? auth}) async {
   final store = AppStore(MemoryLocalDb());
   await store.load();
   final client = SupabaseClient(
@@ -60,7 +60,7 @@ Future<Services> testServices() async {
   return Services(
     store: store,
     nav: Nav(),
-    auth: AuthService(client.auth),
+    auth: (auth ?? AuthService.new)(client.auth),
     files: files,
     feed: FeedService(client, store, dir),
     sync: SyncEngine(store, FakeRemote(), debounce: const Duration(days: 1)),

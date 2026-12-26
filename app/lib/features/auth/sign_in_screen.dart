@@ -73,7 +73,10 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final recovering = context.svc.auth.recovering;
-    if (recovering && mode != _Mode.newPassword) mode = _Mode.newPassword;
+    if (recovering && mode != _Mode.newPassword) {
+      mode = _Mode.newPassword;
+      info = null; // drop "a reset link is on its way"
+    }
     if (!recovering && mode == _Mode.newPassword) mode = _Mode.signIn;
     final (title, lead, action) = switch (mode) {
       _Mode.signIn => ('Welcome to UniVerse', 'Sign in to access your student life and saved records.', 'Sign in'),

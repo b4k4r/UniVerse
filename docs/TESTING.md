@@ -64,6 +64,17 @@ and Storage, against the local stack:
 The test refuses to run unless `SUPABASE_URL` is the local stack (it creates
 throw-away accounts).
 
+### Password reset deep link (manual, local stack)
+1. Run the app built with `env/local.json` and tap **Forgot password?**, so
+   the PKCE verifier stays on the device.
+2. Fetch the email from Mailpit (`http://127.0.0.1:54324/api/v1/messages`).
+3. `curl` the verify link to get the `com.universeapp.student://auth-callback?code=…`
+   redirect.
+4. Run `adb shell am start -a android.intent.action.VIEW -d "<redirect>" com.universeapp.student`.
+
+The app shows **Set a new password**. After saving, only the new password
+works. Verified 2026-12-26.
+
 ### Visual parity with the legacy web app
 ```bash
 node tools/parity/legacy_shots.mjs /tmp/parity/legacy        # headless Chrome, legacy demo data

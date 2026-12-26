@@ -56,6 +56,10 @@ Dashboard settings for the cloud project. The MCP server cannot set these.
   (Providers → Email) or real students will never receive the confirmation
   or reset emails.
 
+`app_config.feed_file_ttl_days` is reserved and **not enforced**. The legacy
+app had no expiry, and deleting shared files would also delete students' own
+notes. Whether shared posts should expire is a product decision.
+
 ### Make yourself admin
 ```sql
 update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
