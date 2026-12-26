@@ -44,6 +44,26 @@ flutter test                 # unit + widget tests
 | `test/features/sign_in_test.dart` | sign-in / create-account / reset modes, validation, "Set a new password" after a reset link |
 | `test/features/logic_test.dart` | calculator parser, games, focus timer, upload rules, reminder planning |
 
+### On-device (emulator + local Supabase)
+```bash
+npx supabase start
+source tools/env.sh && emulator -avd universe_api36 -no-window -memory 3072 &
+cd app && flutter test integration_test --dart-define-from-file=env/local.json -d emulator-5554
+```
+`integration_test/app_flow_test.dart` runs the real app, with real SQLite, HTTP
+and Storage, against the local stack:
+- **Two students:** student A signs up, completes the profile, adds a subject
+  and a note with a file, and publishes it. Rows and file bytes are checked on
+  the server, and logout wipes the device. Student B (same university) sees the
+  post in Campus and can download its file, but not A's private rows. Both
+  accounts then delete themselves, and A's data is restored on a fresh sign-in
+  first.
+- **Offline:** a sync against an unreachable server, with a real Android
+  socket error, keeps the change queued. The real sync then delivers it.
+
+The test refuses to run unless `SUPABASE_URL` is the local stack (it creates
+throw-away accounts).
+
 Widget tests use `MemoryLocalDb` (SQLite I/O cannot complete inside the test
 framework's fake-async zone); data-layer tests use real SQLite via sqflite_common_ffi.
 After each module the screens are also exercised on the Android emulator against
