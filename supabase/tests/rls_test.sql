@@ -114,6 +114,6 @@ reset role;
 -- 9. admin via app_metadata role
 select set_config('request.jwt.claims', '{"app_metadata":{"role":"admin"}}', false);
 set role authenticated;
-select pg_temp.check((select count(*) from public.profiles) = 3, 'admin reads all profiles');
+select pg_temp.check((select count(*) from public.profiles where email like '%@test.pk') = 3, 'admin reads all profiles');
 reset role;
 select 'ALL RLS TESTS PASSED';

@@ -5,7 +5,7 @@ import 'package:universe/data/models/universities.dart';
 
 void main() {
   test('app university list mirrors the database seed', () {
-    final sql = File('../supabase/migrations/20261226000001_init.sql').readAsStringSync();
+    final sql = File('../supabase/migrations/20261226165108_init.sql').readAsStringSync();
     final ids = RegExp(r"\('([\w-]+)',\s*'(?:[^']|'')+',\s*'(?:[^']|'')+',\s*\d+\)")
         .allMatches(sql)
         .map((m) => m.group(1))

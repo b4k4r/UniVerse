@@ -17,6 +17,16 @@ npx supabase start
 supabase/tests/run_local.sh
 ```
 
+On the cloud project, the assertions from `rls_test.sql` (without the psql
+`\set` line) were run through the Supabase MCP `execute_sql` inside
+`begin; … ` ending in `raise exception 'ALL RLS TESTS PASSED (rolled back)'`.
+That error means success, and the exception guarantees nothing is committed.
+Afterwards, check that `auth.users` holds no `@test.pk` rows. Run the
+Supabase advisors (`get_advisors` security and performance) after every
+migration. The only remaining warnings are intentional:
+`delete_my_account`, `is_active` and `my_university` are callable by
+signed-in users, and `rls_auto_enable` is created by Supabase itself.
+
 ## App
 ```bash
 cd app
@@ -31,6 +41,7 @@ flutter test                 # unit + widget tests
 | `test/data/universities_test.dart` | app university list == database seed |
 | `test/features/pages_smoke_test.dart` | every page and game renders (empty and with data) on a phone screen, no overflow; navigation |
 | `test/features/editor_flow_test.dart` | add/validate/toggle/delete through the real dialogs; calculator UI |
+| `test/features/sign_in_test.dart` | sign-in / create-account / reset modes, validation, "Set a new password" after a reset link |
 | `test/features/logic_test.dart` | calculator parser, games, focus timer, upload rules, reminder planning |
 
 Widget tests use `MemoryLocalDb` (SQLite I/O cannot complete inside the test

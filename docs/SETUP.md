@@ -30,23 +30,31 @@ to `10.0.2.2`/`localhost` (`android/app/src/debug/res/xml/network_security_confi
 Email confirmation is off locally; emails land in Mailpit (`npx supabase status`).
 
 ### Cloud (Supabase Free)
-```bash
-npx supabase login
-npx supabase projects create UniVerse --org-id <org> --region ap-south-1 --db-password "$(cat supabase/.temp/db-password)"
-npx supabase link --project-ref <ref>
-npx supabase db push         # apply migrations
-npx supabase projects api-keys --project-ref <ref>
-```
-Then create `app/env/dev.json` from `app/env/dev.example.json` with the
-project URL and the **publishable/anon** key. Never put the service_role
-key in the app.
+Live project: ref `imbvrljeqnmuhrashixm` (`https://imbvrljeqnmuhrashixm.supabase.co`).
+It is connected to Claude Code through the Supabase MCP server in `.mcp.json`.
+All four migrations in `supabase/migrations/` are applied there, and the local
+file names match the cloud migration versions. Add new migrations as new
+files and apply them via the MCP (`apply_migration`). Alternatively, use the
+CLI (`npx supabase link --project-ref imbvrljeqnmuhrashixm && npx supabase db push`)
+once the CLI is logged in to the account that owns the project.
 
-Dashboard settings to apply on the cloud project:
-- Authentication → Providers → Email: enabled; minimum password length 8.
-- Authentication → Email: confirm email ON for production. The built-in
-  sender is rate-limited (a few emails/hour) — configure custom SMTP
-  (e.g. Brevo/Resend free tiers) before real users sign up.
-- Authentication → URL configuration: set the site URL used in reset emails.
+RLS tests against the cloud DB run inside a transaction that ends with a
+deliberate exception, so nothing is kept (see docs/TESTING.md).
+
+`app/env/dev.json` (gitignored) holds the project URL and the **publishable**
+key. Never put the service_role key in the app.
+
+Dashboard settings for the cloud project. The MCP server cannot set these.
+- Authentication → Providers → Email: minimum password length 8 (the app
+  enforces 8 already).
+- Authentication → URL Configuration → Redirect URLs: add
+  `com.universeapp.student://auth-callback`. Confirmation and reset-password
+  links then open the app, which shows "Set a new password" after a reset.
+- Authentication → Emails → SMTP: the built-in sender only delivers to
+  members of your Supabase org and a few emails an hour. Until custom SMTP
+  is configured (Brevo free: 300/day), either turn **Confirm email** off
+  (Providers → Email) or real students will never receive the confirmation
+  or reset emails.
 
 ### Make yourself admin
 ```sql

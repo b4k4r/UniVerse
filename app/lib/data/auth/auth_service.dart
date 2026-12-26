@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/config/env.dart';
 import '../../core/widgets/dialogs.dart';
 
 /// Email + password authentication through Supabase Auth.
@@ -11,8 +12,16 @@ import '../../core/widgets/dialogs.dart';
 /// open the app offline; the token refreshes when the connection returns.
 class AuthService extends ChangeNotifier {
   AuthService(this._auth) {
-    _sub = _auth.onAuthStateChange.listen((_) => notifyListeners());
+    _sub = _auth.onAuthStateChange.listen((state) {
+      if (state.event == AuthChangeEvent.passwordRecovery) recovering = true;
+      if (state.event == AuthChangeEvent.signedOut) recovering = false;
+      notifyListeners();
+    });
   }
+
+  /// True after the student opened a reset-password link: they are signed in
+  /// with a recovery session and must choose a new password first.
+  bool recovering = false;
 
   final GoTrueClient _auth;
   late final StreamSubscription<AuthState> _sub;
@@ -39,7 +48,7 @@ class AuthService extends ChangeNotifier {
     if (name.trim().isEmpty) throw const UserError('Please enter your name.');
     _validate(email, password, signingUp: true);
     try {
-      final res = await _auth.signUp(email: email.trim(), password: password, data: {'full_name': name.trim()});
+      final res = await _auth.signUp(email: email.trim(), password: password, data: {'full_name': name.trim()}, emailRedirectTo: Env.authRedirect);
       return res.session != null;
     } on AuthException catch (e) {
       throw UserError(_message(e));
@@ -51,12 +60,25 @@ class AuthService extends ChangeNotifier {
   Future<void> resetPassword(String email) async {
     if (!_emailOk(email)) throw const UserError('Enter a valid email address.');
     try {
-      await _auth.resetPasswordForEmail(email.trim());
+      await _auth.resetPasswordForEmail(email.trim(), redirectTo: Env.authRedirect);
     } on AuthException catch (e) {
       throw UserError(_message(e));
     } catch (e) {
       throw UserError(_network(e));
     }
+  }
+
+  Future<void> setNewPassword(String password) async {
+    if (password.length < 8) throw const UserError('Use a password of at least 8 characters.');
+    try {
+      await _auth.updateUser(UserAttributes(password: password));
+    } on AuthException catch (e) {
+      throw UserError(_message(e));
+    } catch (e) {
+      throw UserError(_network(e));
+    }
+    recovering = false;
+    notifyListeners();
   }
 
   Future<void> signOut() async {

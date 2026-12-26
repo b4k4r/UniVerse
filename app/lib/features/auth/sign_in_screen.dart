@@ -7,7 +7,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/dialogs.dart';
 import '../../core/widgets/uv.dart';
 
-enum _Mode { signIn, signUp, reset }
+enum _Mode { signIn, signUp, reset, newPassword }
 
 /// The legacy sign-in card ("Welcome to UniVerse"), with email + password in
 /// place of the Google button.
@@ -52,6 +52,10 @@ class _SignInScreenState extends State<SignInScreen> {
               info = 'Check your email to confirm your account, then sign in.';
             });
           }
+        case _Mode.newPassword:
+          await auth.setNewPassword(password.text);
+          password.clear();
+          toast('Password updated.');
         case _Mode.reset:
           await auth.resetPassword(email.text);
           setState(() {
@@ -68,10 +72,14 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final recovering = context.svc.auth.recovering;
+    if (recovering && mode != _Mode.newPassword) mode = _Mode.newPassword;
+    if (!recovering && mode == _Mode.newPassword) mode = _Mode.signIn;
     final (title, lead, action) = switch (mode) {
       _Mode.signIn => ('Welcome to UniVerse', 'Sign in to access your student life and saved records.', 'Sign in'),
       _Mode.signUp => ('Create your account', 'Your timetable, notes and campus in one place.', 'Create account'),
       _Mode.reset => ('Reset password', 'Enter your email and we will send you a reset link.', 'Send reset link'),
+      _Mode.newPassword => ('Set a new password', 'Choose a new password for your account.', 'Save password'),
     };
     return Scaffold(
       backgroundColor: UvColors.cream,
@@ -102,21 +110,23 @@ class _SignInScreenState extends State<SignInScreen> {
                         TextField(controller: name, textCapitalization: TextCapitalization.words,
                             autofillHints: const [AutofillHints.name]),
                       ],
-                      const FieldLabel('Email'),
-                      TextField(
-                        key: const Key('email'),
-                        controller: email,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        autocorrect: false,
-                      ),
+                      if (mode != _Mode.newPassword) ...[
+                        const FieldLabel('Email'),
+                        TextField(
+                          key: const Key('email'),
+                          controller: email,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          autocorrect: false,
+                        ),
+                      ],
                       if (mode != _Mode.reset) ...[
-                        const FieldLabel('Password'),
+                        FieldLabel(mode == _Mode.newPassword ? 'New password' : 'Password'),
                         TextField(
                           key: const Key('password'),
                           controller: password,
                           obscureText: hide,
-                          autofillHints: [mode == _Mode.signUp ? AutofillHints.newPassword : AutofillHints.password],
+                          autofillHints: [mode == _Mode.signUp || mode == _Mode.newPassword ? AutofillHints.newPassword : AutofillHints.password],
                           onSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
                             suffixIcon: IconButton(
@@ -136,7 +146,9 @@ class _SignInScreenState extends State<SignInScreen> {
                         Center(
                             child: UvButton.link(
                                 'New to UniVerse? Create an account', () => setState(() => mode = _Mode.signUp))),
-                      ] else
+                      ] else if (mode == _Mode.newPassword)
+                        Center(child: UvButton.link('Cancel and sign out', () => context.svc.auth.signOut()))
+                      else
                         Center(child: UvButton.link('Back to sign in', () => setState(() => mode = _Mode.signIn))),
                     ]),
                   ),
