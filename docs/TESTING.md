@@ -42,6 +42,7 @@ flutter test                 # unit + widget tests
 | `test/features/pages_smoke_test.dart` | every page and game renders (empty and with data) on a phone screen, no overflow; navigation |
 | `test/features/editor_flow_test.dart` | add/validate/toggle/delete through the real dialogs; calculator UI |
 | `test/features/sign_in_test.dart` | sign-in / create-account / reset modes, validation, "Set a new password" after a reset link |
+| `test/features/feed_alerts_test.dart` | campus alert rules: legacy titles, own posts skipped, settings honoured |
 | `test/features/logic_test.dart` | calculator parser, games, focus timer, upload rules, reminder planning |
 
 ### On-device (emulator + local Supabase)
@@ -74,6 +75,20 @@ throw-away accounts).
 
 The app shows **Set a new password**. After saving, only the new password
 works. Verified 2026-12-26.
+
+### Notifications with the app closed (manual, verified 2026-12-26)
+- **Reminders:** a task due today was added on the server and pulled by sync.
+  The app was sent home and its process killed (`am kill`). One minute later
+  Android restarted the process for the alarm and showed "UniVerse reminder ·
+  Due today: …". Relaunching, which re-plans, did not repeat it.
+- **Campus updates:** with the app killed, another student at the same
+  university posted. The periodic job ran on schedule (forced runs can't
+  bypass the period) and showed "UniVerse · New notes · <title>". Reopening the
+  app afterwards kept the session (no refresh-token errors).
+- Useful commands:
+  - `adb shell dumpsys jobscheduler | grep universeapp`
+  - `adb shell dumpsys alarm | grep universeapp`
+  - `adb shell dumpsys notification --noredact`
 
 ### Visual parity with the legacy web app
 ```bash

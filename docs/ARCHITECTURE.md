@@ -58,3 +58,26 @@ Schema: [`supabase/migrations/`](../supabase/migrations/).
 
 When storage nears 1 GB, move files to another provider (e.g. Cloudflare R2) — file access goes
 through a single repository class so only that class changes.
+
+
+## Notifications (no Firebase)
+- **Reminders** (tasks and events at 8 AM, classes 30 minutes before) are
+  computed on the phone and booked as Android alarms through
+  `flutter_local_notifications`. They fire with the app closed and are re-booked
+  after a reboot. Re-planning happens after local edits and after a sync that
+  pulled changes (`SyncEngine.onRemoteChanges`). `reminders_booked` stores the
+  one-off reminders already booked, so a reminder never repeats.
+- **Campus updates** (`features/notifications/feed_alerts.dart`): WorkManager
+  runs a background isolate about every 15 minutes, only when online. It reads
+  new `feed_posts` at the student's university since the last check (RLS scopes
+  them) and shows local notifications. Titles and settings follow the legacy
+  `sendCampus`. Android may delay runs under Doze or battery saver, and some
+  OEMs (Xiaomi, Oppo, Vivo, Infinix) need battery optimisation turned off.
+- **Session safety:** the app turns supabase_flutter's auto-refresh off and
+  starts refresh itself.
+  - The background isolate skips while the app is visible (a heartbeat in
+    SharedPreferences).
+  - When it does run, it may refresh the token and saves the new session to
+    the shared storage key.
+  - On resume, `AuthService.adoptStoredSession` takes that session before
+    refreshing again, so a rotated refresh token is never reused.

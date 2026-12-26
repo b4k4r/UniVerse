@@ -156,5 +156,14 @@ void main() {
       await s.save(T.tasks, {'title': 'Late', 'type': 'Quiz', 'due_date': '2026-12-26', 'done': false});
       expect(planReminders(s, now).single.when, now.add(const Duration(minutes: 1)));
     });
+    test('a reminder booked today is not repeated when re-planned later', () async {
+      final s = await memoryStore();
+      await s.save(T.tasks, {'title': 'Late', 'type': 'Quiz', 'due_date': '2026-12-26', 'done': false});
+      final first = planReminders(s, DateTime(2026, 12, 26, 15, 0)).single;
+      final later = DateTime(2026, 12, 26, 16, 0);
+      expect(planReminders(s, later, bookedToday: {first.key}), isEmpty);
+      // An 8 AM reminder booked the evening before is also done once 8 AM passed.
+      expect(planReminders(s, DateTime(2026, 12, 26, 9, 0), bookedToday: {first.key}), isEmpty);
+    });
   });
 }

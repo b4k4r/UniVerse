@@ -58,10 +58,13 @@ class AppStore extends ChangeNotifier {
   }
 
   /// Applies a row pulled from the server (no-op if a local edit is pending).
-  Future<void> applyRemote(String table, Rec data) async {
-    if (await _db.putRemote(table, data)) {
-      (_tables[table] ??= {})[data['id'] as String] = data;
-    }
+  /// Applies a server row unless it has unsynced local edits. Returns true if
+  /// it was new or changed (the pull overlaps, so most rows repeat).
+  Future<bool> applyRemote(String table, Rec data) async {
+    final before = _tables[table]?[data['id']];
+    if (!await _db.putRemote(table, data)) return false;
+    (_tables[table] ??= {})[data['id'] as String] = data;
+    return before == null || before['updated_at'] != data['updated_at'];
   }
 
   /// Replaces a just-pushed row with the server's copy in memory.

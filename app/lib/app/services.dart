@@ -53,8 +53,15 @@ class Services {
   late final Listenable changes = Listenable.merge([store, nav, auth, feed, sync, session, reminders]);
 
   static Future<Services> create() async {
-    await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseAnonKey);
+    // Token refresh is started by us (here and on resume, after adopting a
+    // session the background feed check may have refreshed); see FeedAlerts.
+    await Supabase.initialize(
+      url: Env.supabaseUrl,
+      publishableKey: Env.supabaseAnonKey,
+      authOptions: const FlutterAuthClientOptions(autoRefreshToken: false),
+    );
     final client = Supabase.instance.client;
+    client.auth.startAutoRefresh();
     final docs = await getApplicationSupportDirectory();
     final cacheDir = Directory(p.join(docs.path, 'files'));
 
@@ -91,6 +98,7 @@ class Services {
       sync.schedule();
       reminders.schedule();
     };
+    sync.onRemoteChanges = reminders.schedule;
     sync.onOpFailed = (kind, e) {
       if (kind == 'storage.upload') toast('A file could not be uploaded (storage limit reached).');
     };

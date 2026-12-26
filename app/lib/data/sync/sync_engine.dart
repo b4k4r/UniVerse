@@ -27,6 +27,10 @@ class SyncEngine extends ChangeNotifier {
 
   /// Reports queued operations that failed permanently.
   void Function(String kind, Object error)? onOpFailed;
+
+  /// A pull brought new or changed rows (e.g. edits from another device), so
+  /// work planned from local data, like phone reminders, must be redone.
+  VoidCallback? onRemoteChanges;
   String? lastError;
   Timer? _timer;
   Future<void>? _running;
@@ -106,8 +110,9 @@ class SyncEngine extends ChangeNotifier {
   }
 
   Future<void> _pull() async {
+    var changed = false;
     final profile = await remote.fetchProfile();
-    if (profile != null) await store.applyRemote(T.profiles, profile);
+    if (profile != null) changed |= await store.applyRemote(T.profiles, profile);
     for (final table in T.synced) {
       var cursor = await store.db.getMeta('cursor:$table');
       while (true) {
@@ -115,7 +120,7 @@ class SyncEngine extends ChangeNotifier {
         final rows = await remote.changedSince(table, since);
         String? newest = cursor;
         for (final row in rows) {
-          await store.applyRemote(table, row);
+          changed |= await store.applyRemote(table, row);
           final u = row['updated_at'] as String?;
           if (u != null && (newest == null || DateTime.parse(u).isAfter(DateTime.parse(newest)))) newest = u;
         }
@@ -126,6 +131,7 @@ class SyncEngine extends ChangeNotifier {
       }
     }
     store.refresh();
+    if (changed) onRemoteChanges?.call();
   }
 
   void _set(SyncStatus s) {

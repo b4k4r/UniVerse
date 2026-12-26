@@ -20,7 +20,7 @@ Source of truth: `legacy/dist/app.js`, `upgrade.js` (signed-in "server mode"),
 | Page | Status | Notes |
 |---|---|---|
 | Home | ✅ | greeting, today's classes, pending-work metrics, next exam countdown, today's deadlines, quick access, events |
-| Notifications (2 tabs, settings, phone alerts, campus updates) | ✅ 🔁 | phone alerts = scheduled local notifications (work with the app closed) instead of web push |
+| Notifications (2 tabs, settings, phone alerts, campus updates) | ✅ 🔁 | phone alerts instead of web push. Reminders are scheduled local notifications that fire with the app closed. Campus updates come from a background check about every 15 minutes (WorkManager, no Firebase), with legacy titles and settings. |
 | Suggestions | ✅ | stored in `suggestions`, visible to admins |
 | Study, Subjects | ✅ | |
 | Notes library (folders, search, upload, open, image notes) | ✅ 🔁 | files in Supabase Storage + device cache; opens in system viewer |

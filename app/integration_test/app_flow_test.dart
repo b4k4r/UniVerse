@@ -158,7 +158,7 @@ void main() {
     await tapText(t, 'Publish');
     await confirm(t);
     await waitFor(t, find.text('Shared with your university'));
-    final post = await client.from('feed_posts').select().single();
+    final post = await client.from('feed_posts').select().eq('user_id', client.auth.currentUser!.id).single();
     expect(post['author_name'], 'Ali Test');
     expect(post['file_path'], file['path']);
 

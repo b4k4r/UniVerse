@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/env.dart';
@@ -84,6 +86,25 @@ class AuthService extends ChangeNotifier {
     }
     recovering = false;
     notifyListeners();
+  }
+
+  /// Adopts a session the background feed check refreshed while the app was
+  /// paused, so the stale in-memory refresh token is never reused. Then
+  /// restarts token refresh (supabase_flutter's own resume hook is off).
+  Future<void> adoptStoredSession(String storageKey) async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.reload(); // written by another isolate
+      final raw = sp.getString(storageKey);
+      final current = _auth.currentSession;
+      if (raw != null && current != null && (jsonDecode(raw) as Map)['refresh_token'] != current.refreshToken) {
+        await _auth.recoverSession(raw);
+      }
+    } catch (e) {
+      debugPrint('adoptStoredSession: $e');
+    } finally {
+      _auth.startAutoRefresh();
+    }
   }
 
   Future<void> signOut() async {

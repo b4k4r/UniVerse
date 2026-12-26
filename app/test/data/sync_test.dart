@@ -102,6 +102,22 @@ void main() {
     await engine(s, r).sync();
     expect(order.first, T.files);
   });
+  test('onRemoteChanges fires only when a pull brings new or changed rows', () async {
+    final s = await memoryStore();
+    final r = FakeRemote();
+    final e = engine(s, r);
+    var calls = 0;
+    e.onRemoteChanges = () => calls++;
+    await e.sync(); // first profile pull
+    calls = 0;
+    await e.sync();
+    expect(calls, 0, reason: 'overlapping re-pull of unchanged rows');
+    r.serverWrite(T.tasks, {'id': 't1', 'title': 'From laptop', 'type': 'Quiz', 'done': false});
+    await e.sync();
+    expect(calls, 1);
+    await e.sync();
+    expect(calls, 1, reason: 'same row again within the overlap window');
+  });
 }
 
 class _RecordingRemote extends FakeRemote {

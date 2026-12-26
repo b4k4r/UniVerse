@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/utils/format.dart';
+import '../../data/models/models.dart';
 import '../../data/store.dart';
+import 'feed_alerts.dart';
 
 /// One reminder to schedule on the device.
 class PlannedReminder {
@@ -30,7 +33,11 @@ class PlannedReminder {
 /// * events on a day → 8:00 AM ("Event today: …")
 /// * classes → weekly, 30 minutes before start ("`subject` starts at …")
 /// Respects the Tasks / Events notification preferences. Looks 30 days ahead.
-List<PlannedReminder> planReminders(AppStore store, DateTime now) {
+///
+/// [bookedToday] holds one-off keys already booked (legacy
+/// `notification_sent`): once their time has passed they are not re-booked,
+/// so re-planning after a sync never repeats a reminder.
+List<PlannedReminder> planReminders(AppStore store, DateTime now, {Set<String> bookedToday = const {}}) {
   final out = <PlannedReminder>[];
   final p = store.profile;
   final horizon = now.add(const Duration(days: 30));
@@ -40,6 +47,7 @@ List<PlannedReminder> planReminders(AppStore store, DateTime now) {
     if (date == null || date.isEmpty) return;
     var when = at8(date);
     if (date == localDate(now) && when.isBefore(now)) {
+      if (bookedToday.contains('$key:$date')) return; // already fired today
       // Added/opened after 8 AM on the day itself: remind shortly.
       when = now.add(const Duration(minutes: 1));
     }
@@ -102,11 +110,17 @@ class Reminders extends ChangeNotifier {
       tz.setLocalLocation(tz.getLocation(zone.identifier));
       _plugin ??= FlutterLocalNotificationsPlugin();
       await _plugin!.initialize(
-        settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+        settings: const InitializationSettings(android: AndroidInitializationSettings('@drawable/ic_notification')),
         onDidReceiveNotificationResponse: (_) => onOpen?.call(),
       );
       enabled = await store.db.getMeta('phone_alerts') == '1';
       _ready = true;
+      final launch = await _plugin!.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => onOpen?.call());
+      }
+      await FeedAlerts.init();
+      await _syncFeedAlerts();
     } catch (e) {
       // Unsupported platform (tests) — reminders stay in-app only.
       debugPrint('Reminders unavailable: $e');
@@ -120,6 +134,7 @@ class Reminders extends ChangeNotifier {
       enabled = false;
       await store.db.setMeta('phone_alerts', '0');
       await cancelAll();
+      await FeedAlerts.configure(enabled: false);
       notifyListeners();
       return 'Phone alerts turned off';
     }
@@ -139,19 +154,48 @@ class Reminders extends ChangeNotifier {
     _debounce = Timer(const Duration(seconds: 2), () => unawaited(reschedule()));
   }
 
+  /// Campus alerts follow the phone-alerts switch and notification settings.
+  Future<void> _syncFeedAlerts() async {
+    try {
+      final p = store.profile;
+      await FeedAlerts.configure(
+        enabled: enabled && p.id.isNotEmpty,
+        uid: p.id.isEmpty ? null : p.id,
+        prefs: {for (final k in notificationPrefLabels.keys) k: p.notify(k)},
+      );
+    } catch (e) {
+      debugPrint('Feed alerts unavailable: $e');
+    }
+  }
+
   Future<void> reschedule() async {
     if (!_ready || !enabled) return;
+    await _syncFeedAlerts();
     await _plugin!.cancelAllPendingNotifications();
     const details = NotificationDetails(
       android: AndroidNotificationDetails(
         'reminders',
         'Reminders',
         channelDescription: 'Deadlines, events and classes',
+        color: Color(0xFF504B81), // UvColors.indigo
         importance: Importance.high,
         priority: Priority.high,
       ),
     );
-    for (final r in planReminders(store, DateTime.now())) {
+    final now = DateTime.now();
+    final today = localDate(now);
+    // One-off keys end with their date ("task:<id>:2026-12-26"); keep today's and later.
+    final booked = (jsonDecode(await store.db.getMeta('reminders_booked') ?? '[]') as List)
+        .cast<String>()
+        .where((k) => k.substring(k.length - 10).compareTo(today) >= 0)
+        .toSet();
+    final plan = planReminders(store, now, bookedToday: booked);
+    booked.addAll([
+      for (final r in plan)
+        if (!r.weekly) r.key,
+    ]);
+    await store.db.setMeta('reminders_booked', jsonEncode(booked.toList()));
+    for (final r in plan) {
       await _plugin!.zonedSchedule(
         id: r.id,
         scheduledDate: tz.TZDateTime.from(r.when, tz.local),
@@ -166,6 +210,10 @@ class Reminders extends ChangeNotifier {
   }
 
   Future<void> cancelAll() async {
-    if (_ready) await _plugin!.cancelAll();
+    if (!_ready) return;
+    await _plugin!.cancelAll();
+    try {
+      await FeedAlerts.configure(enabled: false);
+    } catch (_) {}
   }
 }

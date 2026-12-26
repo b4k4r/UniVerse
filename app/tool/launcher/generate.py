@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates the Android launcher icons from the legacy UniVerse icon.
+"""Regenerates the Android launcher and notification icons from the legacy UniVerse icon.
 
     python3 tool/launcher/generate.py      (run from app/, needs Pillow)
 
@@ -38,4 +38,20 @@ for name, scale in DENSITIES.items():
     <color name="ic_launcher_background">{BACKGROUND}</color>
 </resources>
 ''')
-print('launcher icons written to', RES)
+# Notification small icon: Android draws only the alpha channel (white
+# silhouette), so a full-colour launcher icon shows up as a plain disc.
+cap = foreground.crop(foreground.getbbox())
+alpha = cap.getchannel('A')
+for name, scale in DENSITIES.items():
+    size = round(24 * scale)
+    inner = round(22 * scale)
+    w = inner
+    h = round(cap.height * inner / cap.width)
+    a = alpha.resize((w, h), Image.LANCZOS)
+    icon = Image.new('RGBA', (size, size), (255, 255, 255, 0))
+    white = Image.new('RGBA', (w, h), (255, 255, 255, 255))
+    icon.paste(white, ((size - w) // 2, (size - h) // 2), a)
+    out = RES / f'drawable-{name}'
+    out.mkdir(parents=True, exist_ok=True)
+    icon.save(out / 'ic_notification.png')
+print('launcher + notification icons written to', RES)

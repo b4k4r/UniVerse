@@ -14,6 +14,7 @@ import '../features/planner/planner_pages.dart';
 import '../features/profile/profile_page.dart';
 import '../features/study/study_pages.dart';
 import 'nav.dart';
+import '../features/notifications/feed_alerts.dart';
 import 'services.dart';
 
 /// Page registry — same keys as the legacy `pages` object.
@@ -58,6 +59,7 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Timer? _homeTick;
   Timer? _feedTick;
+  Timer? _beat;
 
   @override
   void initState() {
@@ -67,6 +69,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     _homeTick = Timer.periodic(const Duration(seconds: 60), (_) {
       if (mounted && context.svc.nav.page == P.home) setState(() {});
     });
+    // Tells the background feed check the app is open (it then stands down).
+    unawaited(FeedAlerts.heartbeat());
+    _beat = Timer.periodic(const Duration(seconds: 60), (_) => unawaited(FeedAlerts.heartbeat()));
     _feedTick = Timer.periodic(const Duration(seconds: 45), (_) {
       final s = context.svc;
       if ([P.notices, P.campus].contains(s.nav.page)) unawaited(s.feed.load());
@@ -75,10 +80,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final s = context.svc;
     if (state == AppLifecycleState.resumed) {
-      final s = context.svc;
-      unawaited(s.sync.sync());
+      unawaited(FeedAlerts.heartbeat());
+      unawaited(() async {
+        await s.auth.adoptStoredSession(FeedAlerts.sessionKey);
+        await s.sync.sync();
+      }());
       s.store.refresh();
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      unawaited(FeedAlerts.heartbeat(visible: false));
     }
   }
 
@@ -87,6 +98,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _homeTick?.cancel();
     _feedTick?.cancel();
+    _beat?.cancel();
     super.dispose();
   }
 
