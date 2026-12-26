@@ -96,7 +96,7 @@ class NoticesPage extends StatelessWidget {
         active: s.nav.notificationTab,
         onSelect: (t) => s.nav.set(() => s.nav.notificationTab = t),
       ),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, runSpacing: 10, children: [
         UvButton.secondary('Settings', () => notificationSettings(context)),
         UvButton.secondary(s.reminders.enabled ? 'Turn off phone alerts' : 'Enable phone alerts', () async {
           toast(await s.reminders.toggle());

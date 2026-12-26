@@ -373,8 +373,7 @@ class MiniButton extends StatelessWidget {
     return Tooltip(
       message: label,
       child: Semantics(
-        button: true,
-        label: label,
+        button: true, // label comes from the Tooltip
         child: Material(
           color: UvColors.mini,
           borderRadius: BorderRadius.circular(10),

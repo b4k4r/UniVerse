@@ -50,7 +50,7 @@ class Services {
 
   /// Merged listenable: any change re-renders the current page (the legacy
   /// `render()` loop).
-  Listenable get changes => Listenable.merge([store, nav, auth, feed, sync, session]);
+  late final Listenable changes = Listenable.merge([store, nav, auth, feed, sync, session, reminders]);
 
   static Future<Services> create() async {
     await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseAnonKey);
@@ -180,15 +180,17 @@ class Services {
 }
 
 /// Makes [Services] available to the widget tree.
-class AppScope extends InheritedWidget {
-  const AppScope({super.key, required this.services, required super.child});
+///
+/// An [InheritedNotifier] over [Services.changes]: every widget that reads
+/// `context.svc` during build is rebuilt when any service notifies — the
+/// equivalent of the legacy `render()` after each change. Widgets keep their
+/// state (scroll position, text fields) because only their build re-runs.
+class AppScope extends InheritedNotifier<Listenable> {
+  AppScope({super.key, required this.services, required super.child}) : super(notifier: services.changes);
   final Services services;
 
   static Services of(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<AppScope>()!.services;
-
-  @override
-  bool updateShouldNotify(AppScope oldWidget) => services != oldWidget.services;
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!.services;
 }
 
 extension ServicesX on BuildContext {
