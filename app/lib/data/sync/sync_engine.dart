@@ -24,6 +24,9 @@ class SyncEngine extends ChangeNotifier {
   final Duration debounce;
 
   SyncStatus status = SyncStatus.idle;
+
+  /// Reports queued operations that failed permanently.
+  void Function(String kind, Object error)? onOpFailed;
   String? lastError;
   Timer? _timer;
   Future<void>? _running;
@@ -69,7 +72,14 @@ class SyncEngine extends ChangeNotifier {
 
   Future<void> _replayOps() async {
     for (final op in await store.db.ops()) {
-      await remote.runOp(op.kind, op.payload);
+      try {
+        await remote.runOp(op.kind, op.payload);
+      } catch (e) {
+        if (e is SyncOffline || isNetworkError(e)) rethrow;
+        // Permanent failure (e.g. storage quota): drop it so the queue is not
+        // blocked forever, and let the UI tell the student.
+        onOpFailed?.call(op.kind, e);
+      }
       await store.db.removeOp(op.seq);
     }
   }
