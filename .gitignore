@@ -31,3 +31,6 @@ supabase/.branches/
 
 .DS_Store
 app/android/.kotlin/
+
+# Built app (share the file, not the repo)
+/UniVerse.apk
