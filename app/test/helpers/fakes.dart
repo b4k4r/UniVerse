@@ -57,10 +57,11 @@ class FakeRemote implements RemoteApi {
   @override
   Future<List<Rec>> changedSince(String table, String? sinceIso, {int limit = 500}) async {
     _check();
-    final rows = (tables[table]?.values ?? const <Rec>[])
-        .where((r) => sinceIso == null || DateTime.parse(r['updated_at']).isAfter(DateTime.parse(sinceIso)))
-        .toList()
-      ..sort((a, b) => (a['updated_at'] as String).compareTo(b['updated_at'] as String));
+    final rows =
+        (tables[table]?.values ?? const <Rec>[])
+            .where((r) => sinceIso == null || DateTime.parse(r['updated_at']).isAfter(DateTime.parse(sinceIso)))
+            .toList()
+          ..sort((a, b) => (a['updated_at'] as String).compareTo(b['updated_at'] as String));
     return rows.take(limit).toList();
   }
 

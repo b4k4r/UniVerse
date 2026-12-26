@@ -108,39 +108,47 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             backgroundColor: UvColors.cream,
             // expand: SingleChildScrollView shrink-wraps short pages, which
             // would pull the bottom nav up to the end of the content.
-            body: Stack(fit: StackFit.expand, children: [
-              SafeArea(
-                bottom: false,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 180),
-                  // Default layout centres children; pages start at the top.
-                  layoutBuilder: (current, previous) =>
-                      Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
-                  transitionBuilder: (child, anim) => FadeTransition(
-                    opacity: Tween(begin: .6, end: 1.0).animate(anim),
-                    child: SlideTransition(
-                        position: Tween(begin: const Offset(0, .006), end: Offset.zero).animate(anim), child: child),
-                  ),
-                  child: SingleChildScrollView(
-                    key: ValueKey(page),
-                    padding: EdgeInsets.fromLTRB(15, 17, 15, 96 + bottomInset),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          const _Header(),
-                          const SizedBox(height: 20),
-                          (pages[page] ?? pages[P.home]!)(context),
-                        ]),
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                SafeArea(
+                  bottom: false,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    // Default layout centres children; pages start at the top.
+                    layoutBuilder: (current, previous) =>
+                        Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: Tween(begin: .6, end: 1.0).animate(anim),
+                      child: SlideTransition(
+                        position: Tween(begin: const Offset(0, .006), end: Offset.zero).animate(anim),
+                        child: child,
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      key: ValueKey(page),
+                      padding: EdgeInsets.fromLTRB(15, 17, 15, 96 + bottomInset),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const _Header(),
+                              const SizedBox(height: 20),
+                              (pages[page] ?? pages[P.home]!)(context),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              if (page == P.home) Positioned(right: 15, bottom: 83 + bottomInset, child: const _DoubtFab()),
-              const Positioned(left: 0, right: 0, bottom: 0, child: _BottomNav()),
-              const ToastLayer(),
-            ]),
+                if (page == P.home) Positioned(right: 15, bottom: 83 + bottomInset, child: const _DoubtFab()),
+                const Positioned(left: 0, right: 0, bottom: 0, child: _BottomNav()),
+                const ToastLayer(),
+              ],
+            ),
           ),
         );
       },
@@ -166,32 +174,44 @@ class _Header extends StatelessWidget {
     final soon = s.store.upcoming().where((t) => (t.date ?? '9999').compareTo(_in3Days()) <= 0).length;
     final count = soon + s.feed.items.length;
     final narrow = MediaQuery.sizeOf(context).width <= 380;
-    return Row(children: [
-      Expanded(
-        child: GestureDetector(
-          onTap: () => s.nav.go(P.home),
-          child: Row(children: [
-            BrandMark(size: narrow ? 29 : 35),
-            SizedBox(width: narrow ? 5 : 10),
-            Flexible(
-              child: Text('UniVerse',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+    return Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: () => s.nav.go(P.home),
+            child: Row(
+              children: [
+                BrandMark(size: narrow ? 29 : 35),
+                SizedBox(width: narrow ? 5 : 10),
+                Flexible(
+                  child: Text(
+                    'UniVerse',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
                       color: UvColors.indigo,
                       fontSize: narrow ? 18.4 : 22.7,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: -0.05 * 22.7)),
+                      letterSpacing: -0.05 * 22.7,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ]),
+          ),
         ),
-      ),
-      _HeaderIcon(svg: _suggestSvg, label: 'Suggestions', narrow: narrow, onTap: () => s.nav.go(P.suggestions)),
-      const SizedBox(width: 6),
-      _HeaderIcon(
-          svg: _bellSvg, label: 'Notifications', narrow: narrow, badge: count, onTap: () => s.nav.go(P.notices)),
-      const SizedBox(width: 6),
-      _HeaderIcon(svg: _userSvg, label: 'Profile', narrow: narrow, avatar: true, onTap: () => s.nav.go(P.profile)),
-    ]);
+        _HeaderIcon(svg: _suggestSvg, label: 'Suggestions', narrow: narrow, onTap: () => s.nav.go(P.suggestions)),
+        const SizedBox(width: 6),
+        _HeaderIcon(
+          svg: _bellSvg,
+          label: 'Notifications',
+          narrow: narrow,
+          badge: count,
+          onTap: () => s.nav.go(P.notices),
+        ),
+        const SizedBox(width: 6),
+        _HeaderIcon(svg: _userSvg, label: 'Profile', narrow: narrow, avatar: true, onTap: () => s.nav.go(P.profile)),
+      ],
+    );
   }
 
   static String _in3Days() {
@@ -206,19 +226,25 @@ class BrandMark extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: UvColors.lav,
-          borderRadius: BorderRadius.circular(12),
-          image: const DecorationImage(image: AssetImage('assets/images/icon.png'), fit: BoxFit.cover),
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: UvColors.lav,
+      borderRadius: BorderRadius.circular(12),
+      image: const DecorationImage(image: AssetImage('assets/images/icon.png'), fit: BoxFit.cover),
+    ),
+  );
 }
 
 class _HeaderIcon extends StatelessWidget {
-  const _HeaderIcon(
-      {required this.svg, required this.label, required this.onTap, this.badge = 0, this.avatar = false, this.narrow = false});
+  const _HeaderIcon({
+    required this.svg,
+    required this.label,
+    required this.onTap,
+    this.badge = 0,
+    this.avatar = false,
+    this.narrow = false,
+  });
   final String svg;
   final String label;
   final VoidCallback onTap;
@@ -234,34 +260,44 @@ class _HeaderIcon extends StatelessWidget {
       label: label,
       child: Tooltip(
         message: label,
-        child: Stack(clipBehavior: Clip.none, children: [
-          Material(
-            color: avatar ? UvColors.lav : UvColors.paper,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14), side: const BorderSide(color: UvColors.line)),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: box,
-                height: box,
-                child: Center(child: SvgPicture.string(svg, width: narrow ? 20 : 23, height: narrow ? 20 : 23)),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Material(
+              color: avatar ? UvColors.lav : UvColors.paper,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: UvColors.line),
+              ),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: box,
+                  height: box,
+                  child: Center(
+                    child: SvgPicture.string(svg, width: narrow ? 20 : 23, height: narrow ? 20 : 23),
+                  ),
+                ),
               ),
             ),
-          ),
-          if (badge > 0)
-            Positioned(
-              right: 1,
-              top: 0,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 16),
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(color: UvColors.indigo, borderRadius: BorderRadius.circular(20)),
-                child: Text('${badge > 99 ? 99 : badge}',
-                    textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 10, height: 1.1)),
+            if (badge > 0)
+              Positioned(
+                right: 1,
+                top: 0,
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 16),
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(color: UvColors.indigo, borderRadius: BorderRadius.circular(20)),
+                  child: Text(
+                    '${badge > 99 ? 99 : badge}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 10, height: 1.1),
+                  ),
+                ),
               ),
-            ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -283,40 +319,48 @@ class _BottomNav extends StatelessWidget {
             color: UvColors.navBg,
             border: Border(top: BorderSide(color: UvColors.line)),
           ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-            for (final (page, icon, label) in navItems)
-              Expanded(
-                child: Center(
-                  // `.navbtn{flex:1;max-width:77px}`: fills its slot up to 77 px.
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 77, minWidth: 77),
-                    child: Semantics(
-                      button: true,
-                      selected: s.nav.tab == page,
-                      label: label,
-                      excludeSemantics: true,
-                      child: Material(
-                        color: s.nav.tab == page ? UvColors.lav : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        child: InkWell(
-                          onTap: () => s.nav.go(page),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (final (page, icon, label) in navItems)
+                Expanded(
+                  child: Center(
+                    // `.navbtn{flex:1;max-width:77px}`: fills its slot up to 77 px.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 77, minWidth: 77),
+                      child: Semantics(
+                        button: true,
+                        selected: s.nav.tab == page,
+                        label: label,
+                        excludeSemantics: true,
+                        child: Material(
+                          color: s.nav.tab == page ? UvColors.lav : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 5),
-                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              Text(icon, style: TextStyle(fontSize: 22, height: 1.15, color: _c(s, page))),
-                              const SizedBox(height: 3),
-                              Text(label,
-                                  style: TextStyle(fontSize: 11.7, fontWeight: FontWeight.w600, color: _c(s, page))),
-                            ]),
+                          child: InkWell(
+                            onTap: () => s.nav.go(page),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 5),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(icon, style: TextStyle(fontSize: 22, height: 1.15, color: _c(s, page))),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    label,
+                                    style: TextStyle(fontSize: 11.7, fontWeight: FontWeight.w600, color: _c(s, page)),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -345,8 +389,10 @@ class _DoubtFab extends StatelessWidget {
             borderRadius: BorderRadius.circular(19),
             boxShadow: const [BoxShadow(color: UvColors.fabShadow, offset: Offset(0, 6), blurRadius: 22)],
           ),
-          child: Text('▢   My Doubts${n > 0 ? ' $n' : ''}',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
+          child: Text(
+            '▢   My Doubts${n > 0 ? ' $n' : ''}',
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+          ),
         ),
       ),
     );

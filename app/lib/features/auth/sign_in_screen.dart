@@ -83,82 +83,108 @@ class _SignInScreenState extends State<SignInScreen> {
     };
     return Scaffold(
       backgroundColor: UvColors.cream,
-      body: Stack(children: [
-        SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(15, 70, 15, 40),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 430),
-                child: UvCard(
-                  child: AutofillGroup(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        BrandMark(),
-                        SizedBox(width: 10),
-                        Text('UniVerse',
-                            style: TextStyle(
-                                color: UvColors.indigo, fontSize: 22.7, fontWeight: FontWeight.w900, letterSpacing: -1.1)),
-                      ]),
-                      const SizedBox(height: 20),
-                      Text(title, textAlign: TextAlign.center, style: UvText.pageTitle),
-                      const SizedBox(height: 14),
-                      Text(lead, textAlign: TextAlign.center, style: UvText.p),
-                      if (info != null) Notice(info!),
-                      if (mode == _Mode.signUp) ...[
-                        const FieldLabel('Your name'),
-                        TextField(controller: name, textCapitalization: TextCapitalization.words,
-                            autofillHints: const [AutofillHints.name]),
-                      ],
-                      if (mode != _Mode.newPassword) ...[
-                        const FieldLabel('Email'),
-                        TextField(
-                          key: const Key('email'),
-                          controller: email,
-                          keyboardType: TextInputType.emailAddress,
-                          autofillHints: const [AutofillHints.email],
-                          autocorrect: false,
-                        ),
-                      ],
-                      if (mode != _Mode.reset) ...[
-                        FieldLabel(mode == _Mode.newPassword ? 'New password' : 'Password'),
-                        TextField(
-                          key: const Key('password'),
-                          controller: password,
-                          obscureText: hide,
-                          autofillHints: [mode == _Mode.signUp || mode == _Mode.newPassword ? AutofillHints.newPassword : AutofillHints.password],
-                          onSubmitted: (_) => _submit(),
-                          decoration: InputDecoration(
-                            suffixIcon: IconButton(
-                              tooltip: hide ? 'Show password' : 'Hide password',
-                              icon: Icon(hide ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                  color: UvColors.muted),
-                              onPressed: () => setState(() => hide = !hide),
-                            ),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(15, 70, 15, 40),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 430),
+                  child: UvCard(
+                    child: AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              BrandMark(),
+                              SizedBox(width: 10),
+                              Text(
+                                'UniVerse',
+                                style: TextStyle(
+                                  color: UvColors.indigo,
+                                  fontSize: 22.7,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -1.1,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: 14),
-                      UvButton(action, busy ? null : _submit, full: true),
-                      const SizedBox(height: 10),
-                      if (mode == _Mode.signIn) ...[
-                        Center(child: UvButton.link('Forgot password?', () => setState(() => mode = _Mode.reset))),
-                        Center(
-                            child: UvButton.link(
-                                'New to UniVerse? Create an account', () => setState(() => mode = _Mode.signUp))),
-                      ] else if (mode == _Mode.newPassword)
-                        Center(child: UvButton.link('Cancel and sign out', () => context.svc.auth.signOut()))
-                      else
-                        Center(child: UvButton.link('Back to sign in', () => setState(() => mode = _Mode.signIn))),
-                    ]),
+                          const SizedBox(height: 20),
+                          Text(title, textAlign: TextAlign.center, style: UvText.pageTitle),
+                          const SizedBox(height: 14),
+                          Text(lead, textAlign: TextAlign.center, style: UvText.p),
+                          if (info != null) Notice(info!),
+                          if (mode == _Mode.signUp) ...[
+                            const FieldLabel('Your name'),
+                            TextField(
+                              controller: name,
+                              textCapitalization: TextCapitalization.words,
+                              autofillHints: const [AutofillHints.name],
+                            ),
+                          ],
+                          if (mode != _Mode.newPassword) ...[
+                            const FieldLabel('Email'),
+                            TextField(
+                              key: const Key('email'),
+                              controller: email,
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [AutofillHints.email],
+                              autocorrect: false,
+                            ),
+                          ],
+                          if (mode != _Mode.reset) ...[
+                            FieldLabel(mode == _Mode.newPassword ? 'New password' : 'Password'),
+                            TextField(
+                              key: const Key('password'),
+                              controller: password,
+                              obscureText: hide,
+                              autofillHints: [
+                                mode == _Mode.signUp || mode == _Mode.newPassword
+                                    ? AutofillHints.newPassword
+                                    : AutofillHints.password,
+                              ],
+                              onSubmitted: (_) => _submit(),
+                              decoration: InputDecoration(
+                                suffixIcon: IconButton(
+                                  tooltip: hide ? 'Show password' : 'Hide password',
+                                  icon: Icon(
+                                    hide ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                    color: UvColors.muted,
+                                  ),
+                                  onPressed: () => setState(() => hide = !hide),
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 14),
+                          UvButton(action, busy ? null : _submit, full: true),
+                          const SizedBox(height: 10),
+                          if (mode == _Mode.signIn) ...[
+                            Center(child: UvButton.link('Forgot password?', () => setState(() => mode = _Mode.reset))),
+                            Center(
+                              child: UvButton.link(
+                                'New to UniVerse? Create an account',
+                                () => setState(() => mode = _Mode.signUp),
+                              ),
+                            ),
+                          ] else if (mode == _Mode.newPassword)
+                            Center(child: UvButton.link('Cancel and sign out', () => context.svc.auth.signOut()))
+                          else
+                            Center(child: UvButton.link('Back to sign in', () => setState(() => mode = _Mode.signIn))),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-        const ToastLayer(),
-      ]),
+          const ToastLayer(),
+        ],
+      ),
     );
   }
 }

@@ -116,7 +116,12 @@ class FileService {
       return;
     }
     try {
-      await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: meta.mime, name: meta.name)], title: meta.name));
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(f.path, mimeType: meta.mime, name: meta.name)],
+          title: meta.name,
+        ),
+      );
     } catch (_) {
       toast("Sharing isn't available here.");
     }
@@ -166,7 +171,12 @@ class PlatformImageCodec implements ImageCodec {
   Future<Uint8List> webp(Uint8List bytes, {required int width, required int height, required double quality}) {
     // The plugin scales by min(w/minWidth, h/minHeight), so passing the exact
     // target size yields exactly that size.
-    return FlutterImageCompress.compressWithList(bytes,
-        minWidth: width, minHeight: height, quality: (quality * 100).round(), format: CompressFormat.webp);
+    return FlutterImageCompress.compressWithList(
+      bytes,
+      minWidth: width,
+      minHeight: height,
+      quality: (quality * 100).round(),
+      format: CompressFormat.webp,
+    );
   }
 }

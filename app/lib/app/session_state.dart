@@ -42,8 +42,7 @@ class FocusTimer {
   DateTime? _end;
   Timer? _tick;
 
-  String get clockText =>
-      '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+  String get clockText => '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
 
   void choose(String m) {
     mode = m;
@@ -149,8 +148,14 @@ class Calculator {
         result = jsNum(evaluate(expr));
         history.insert(0, (expr: expr, result: result));
         if (history.length > 30) history = history.sublist(0, 30);
-        unawaited(_s.store.db.setMeta(
-            'calc_history', jsonEncode([for (final h in history) {'expr': h.expr, 'result': h.result}])));
+        unawaited(
+          _s.store.db.setMeta(
+            'calc_history',
+            jsonEncode([
+              for (final h in history) {'expr': h.expr, 'result': h.result},
+            ]),
+          ),
+        );
       } catch (_) {
         result = 'Error';
       }
@@ -171,10 +176,10 @@ class Calculator {
 
   /// Recursive-descent parser identical to `arithmetic(s)`: + − × ÷ ^ % √ ( ).
   static num evaluate(String s) {
-    final tokens = RegExp(r'\d*\.?\d+(?:e[+\-]?\d+)?|[+\-*/^()%√]', caseSensitive: false)
-        .allMatches(s)
-        .map((m) => m.group(0)!)
-        .toList();
+    final tokens = RegExp(
+      r'\d*\.?\d+(?:e[+\-]?\d+)?|[+\-*/^()%√]',
+      caseSensitive: false,
+    ).allMatches(s).map((m) => m.group(0)!).toList();
     if (tokens.join() != s) throw const FormatException('Invalid input');
     var i = 0;
     late num Function() plus;
@@ -247,7 +252,13 @@ const gameTitles = {
   'quiz': 'General knowledge',
 };
 
-const scrambleWords = [('TDUYS', 'STUDY'), ('ETNO', 'NOTE'), ('LACSS', 'CLASS'), ('XAME', 'EXAM'), ('RILBARY', 'LIBRARY')];
+const scrambleWords = [
+  ('TDUYS', 'STUDY'),
+  ('ETNO', 'NOTE'),
+  ('LACSS', 'CLASS'),
+  ('XAME', 'EXAM'),
+  ('RILBARY', 'LIBRARY'),
+];
 
 const quizzes = [
   ('Which planet is known as the Red Planet?', ['Earth', 'Mars', 'Venus', 'Saturn'], 1),
@@ -317,7 +328,14 @@ class Games {
   }
 
   static const _lines = [
-    [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6],
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
   ];
 
   void tttPlay(int i) {
@@ -369,7 +387,8 @@ class Games {
       }
     }
     return checks.every(
-        (l) => l.map((i) => sudokuVals[i]).toSet().length == 4 && l.every((i) => [1, 2, 3, 4].contains(sudokuVals[i])));
+      (l) => l.map((i) => sudokuVals[i]).toSet().length == 4 && l.every((i) => [1, 2, 3, 4].contains(sudokuVals[i])),
+    );
   }
 
   bool wordCheck(String answer) {

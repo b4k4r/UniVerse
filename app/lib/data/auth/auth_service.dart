@@ -48,7 +48,12 @@ class AuthService extends ChangeNotifier {
     if (name.trim().isEmpty) throw const UserError('Please enter your name.');
     _validate(email, password, signingUp: true);
     try {
-      final res = await _auth.signUp(email: email.trim(), password: password, data: {'full_name': name.trim()}, emailRedirectTo: Env.authRedirect);
+      final res = await _auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: {'full_name': name.trim()},
+        emailRedirectTo: Env.authRedirect,
+      );
       return res.session != null;
     } on AuthException catch (e) {
       throw UserError(_message(e));

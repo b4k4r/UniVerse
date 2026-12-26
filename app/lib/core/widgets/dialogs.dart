@@ -43,9 +43,11 @@ class ToastLayer extends StatelessWidget {
                 constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .9),
                 padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 18),
                 decoration: BoxDecoration(color: UvColors.toast, borderRadius: BorderRadius.circular(13)),
-                child: Text(msg ?? '',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 16, decoration: TextDecoration.none)),
+                child: Text(
+                  msg ?? '',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 16, decoration: TextDecoration.none),
+                ),
               ),
             ),
           ),
@@ -114,8 +116,7 @@ enum FieldType { text, textarea, select, date, time, number, tel, file }
 
 /// `field(name, label, type, options, required)` from app.js.
 class FieldSpec {
-  const FieldSpec(this.name, this.label,
-      {this.type = FieldType.text, this.options = const [], this.required = true});
+  const FieldSpec(this.name, this.label, {this.type = FieldType.text, this.options = const [], this.required = true});
   final String name;
   final String label;
   final FieldType type;
@@ -143,7 +144,13 @@ Future<void> showFormModal(
     context: context,
     barrierColor: UvColors.backdrop,
     builder: (_) => _FormModal(
-        title: title, fields: fields, values: values, onSubmit: onSubmit, body: body, showActions: showActions),
+      title: title,
+      fields: fields,
+      values: values,
+      onSubmit: onSubmit,
+      body: body,
+      showActions: showActions,
+    ),
   );
 }
 
@@ -152,13 +159,14 @@ Future<void> showInfoModal(BuildContext context, {required String title, require
     showFormModal(context, title: title, fields: const [], body: body, onSubmit: (_) async => true);
 
 class _FormModal extends StatefulWidget {
-  const _FormModal(
-      {required this.title,
-      required this.fields,
-      required this.values,
-      required this.onSubmit,
-      this.body,
-      required this.showActions});
+  const _FormModal({
+    required this.title,
+    required this.fields,
+    required this.values,
+    required this.onSubmit,
+    this.body,
+    required this.showActions,
+  });
   final String title;
   final List<FieldSpec> fields;
   final Map<String, Object?> values;
@@ -206,13 +214,13 @@ class _FormModalState extends State<_FormModal> {
   }
 
   FormValues _collect() => {
-        for (final f in widget.fields)
-          f.name: switch (f.type) {
-            FieldType.select || FieldType.date || FieldType.time => _choice[f.name] ?? '',
-            FieldType.file => _file,
-            _ => _text[f.name]!.text,
-          },
-      };
+    for (final f in widget.fields)
+      f.name: switch (f.type) {
+        FieldType.select || FieldType.date || FieldType.time => _choice[f.name] ?? '',
+        FieldType.file => _file,
+        _ => _text[f.name]!.text,
+      },
+  };
 
   Future<void> _submit() async {
     // HTML `required` attributes blocked submission on the web.
@@ -246,23 +254,32 @@ class _FormModalState extends State<_FormModal> {
         constraints: BoxConstraints(maxWidth: 490, maxHeight: size.height * .85),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              Expanded(child: Text(widget.title, style: UvText.h2)),
-              _CloseButton(onTap: () => Navigator.of(context).pop()),
-            ]),
-            for (final f in widget.fields) ...[FieldLabel(f.label), _input(f)],
-            ?widget.body,
-            if (widget.showActions)
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  UvButton.secondary('Cancel', () => Navigator.of(context).pop()),
-                  const SizedBox(width: 10),
-                  UvButton('Save', _busy ? null : _submit),
-                ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(widget.title, style: UvText.h2)),
+                  _CloseButton(onTap: () => Navigator.of(context).pop()),
+                ],
               ),
-          ]),
+              for (final f in widget.fields) ...[FieldLabel(f.label), _input(f)],
+              ?widget.body,
+              if (widget.showActions)
+                Padding(
+                  padding: const EdgeInsets.only(top: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      UvButton.secondary('Cancel', () => Navigator.of(context).pop()),
+                      const SizedBox(width: 10),
+                      UvButton('Save', _busy ? null : _submit),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -279,11 +296,9 @@ class _FormModalState extends State<_FormModal> {
           onChanged: (v) => setState(() => _choice[f.name] = v),
         );
       case FieldType.textarea:
-        return TextField(
-            controller: _text[f.name], minLines: 3, maxLines: 8, keyboardType: TextInputType.multiline);
+        return TextField(controller: _text[f.name], minLines: 3, maxLines: 8, keyboardType: TextInputType.multiline);
       case FieldType.number:
-        return TextField(
-            controller: _text[f.name], keyboardType: const TextInputType.numberWithOptions(decimal: true));
+        return TextField(controller: _text[f.name], keyboardType: const TextInputType.numberWithOptions(decimal: true));
       case FieldType.tel:
         return TextField(controller: _text[f.name], keyboardType: TextInputType.phone);
       case FieldType.date:
@@ -294,7 +309,11 @@ class _FormModalState extends State<_FormModal> {
           onTap: () async {
             final init = DateTime.tryParse(v ?? '') ?? DateTime.now();
             final d = await showDatePicker(
-                context: context, initialDate: init, firstDate: DateTime(1900), lastDate: DateTime(2100));
+              context: context,
+              initialDate: init,
+              firstDate: DateTime(1900),
+              lastDate: DateTime(2100),
+            );
             if (d != null) setState(() => _choice[f.name] = localDate(d));
           },
           onClear: f.required || v == null ? null : () => setState(() => _choice[f.name] = null),
@@ -307,23 +326,29 @@ class _FormModalState extends State<_FormModal> {
           onTap: () async {
             final parts = (v ?? '09:00').split(':');
             final t = await showTimePicker(
-                context: context,
-                initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])));
+              context: context,
+              initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
+            );
             if (t != null) {
-              setState(() => _choice[f.name] =
-                  '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
+              setState(
+                () => _choice[f.name] = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
+              );
             }
           },
         );
       case FieldType.file:
-        return Row(children: [
-          UvButton.secondary('Choose file', () async {
-            final picked = await pickFile();
-            if (picked != null) setState(() => _file = picked);
-          }),
-          const SizedBox(width: 10),
-          Expanded(child: Text(_file?.name ?? 'No file chosen', style: UvText.small, overflow: TextOverflow.ellipsis)),
-        ]);
+        return Row(
+          children: [
+            UvButton.secondary('Choose file', () async {
+              final picked = await pickFile();
+              if (picked != null) setState(() => _file = picked);
+            }),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(_file?.name ?? 'No file chosen', style: UvText.small, overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        );
       case FieldType.text:
         return TextField(controller: _text[f.name]);
     }
@@ -355,11 +380,16 @@ class _PickerField extends StatelessWidget {
           border: Border.all(color: UvColors.inputBorder),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(children: [
-          Expanded(child: Text(text, style: placeholder ? UvText.small : UvText.body)),
-          if (onClear != null)
-            GestureDetector(onTap: onClear, child: const Text('×', style: TextStyle(fontSize: 20, color: UvColors.muted))),
-        ]),
+        child: Row(
+          children: [
+            Expanded(child: Text(text, style: placeholder ? UvText.small : UvText.body)),
+            if (onClear != null)
+              GestureDetector(
+                onTap: onClear,
+                child: const Text('×', style: TextStyle(fontSize: 20, color: UvColors.muted)),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -376,11 +406,17 @@ class _CloseButton extends StatelessWidget {
       child: Material(
         color: UvColors.paper,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14), side: const BorderSide(color: UvColors.line)),
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: UvColors.line),
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
-          child: const SizedBox(width: 42, height: 42, child: Center(child: Text('×', style: TextStyle(fontSize: 21)))),
+          child: const SizedBox(
+            width: 42,
+            height: 42,
+            child: Center(child: Text('×', style: TextStyle(fontSize: 21))),
+          ),
         ),
       ),
     );

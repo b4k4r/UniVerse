@@ -25,15 +25,17 @@ class _MissingConfig extends StatelessWidget {
   const _MissingConfig();
   @override
   Widget build(BuildContext context) => MaterialApp(
-        theme: buildTheme(),
-        home: const Scaffold(
-          body: Center(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('UniVerse was built without configuration.\n'
-                  'Run with --dart-define-from-file=env/dev.json (see docs/SETUP.md).'),
-            ),
+    theme: buildTheme(),
+    home: const Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'UniVerse was built without configuration.\n'
+            'Run with --dart-define-from-file=env/dev.json (see docs/SETUP.md).',
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

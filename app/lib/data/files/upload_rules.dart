@@ -43,9 +43,26 @@ Future<PreparedFile> prepareUpload(PickedFile file, String kind, ImageCodec code
   if (file.size > 35 * _mb) throw const UserError('Original photo must be under 35 MB.');
 
   final text = kind == 'notes' || kind == 'doubts';
-  final target = switch (kind) { 'profile' => 180 * _kb, 'lost' => 500 * _kb, 'memories' => 900 * _kb, _ => 2 * _mb };
-  final maxDim = text ? 2800 : switch (kind) { 'profile' => 512, 'lost' => 1400, _ => 1800 };
-  final hard = text ? 8 * _mb : switch (kind) { 'profile' => 350 * _kb, 'lost' => 800 * _kb, _ => 2 * _mb };
+  final target = switch (kind) {
+    'profile' => 180 * _kb,
+    'lost' => 500 * _kb,
+    'memories' => 900 * _kb,
+    _ => 2 * _mb,
+  };
+  final maxDim = text
+      ? 2800
+      : switch (kind) {
+          'profile' => 512,
+          'lost' => 1400,
+          _ => 1800,
+        };
+  final hard = text
+      ? 8 * _mb
+      : switch (kind) {
+          'profile' => 350 * _kb,
+          'lost' => 800 * _kb,
+          _ => 2 * _mb,
+        };
 
   final original = await file.read();
   final dims = await codec.size(original);
@@ -72,7 +89,8 @@ Future<PreparedFile> prepareUpload(PickedFile file, String kind, ImageCodec code
   }
   if (b.length > hard) {
     throw const UserError(
-        'Image is too large to preserve readable quality. Split the notes into separate pages or upload a PDF.');
+      'Image is too large to preserve readable quality. Split the notes into separate pages or upload a PDF.',
+    );
   }
   final base = file.name.contains('.') ? file.name.substring(0, file.name.lastIndexOf('.')) : file.name;
   return PreparedFile('$base.webp', 'image/webp', b);

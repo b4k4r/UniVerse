@@ -10,9 +10,9 @@ import '../editors/editors.dart';
 /// `modActions` in app.js).
 
 List<Widget> modActions(BuildContext context, String collection, String id) => [
-      MiniButton('Edit', () => openEditor(context, collection, id: id)),
-      MiniButton('Delete', () => removeItem(context, collection, id)),
-    ];
+  MiniButton('Edit', () => openEditor(context, collection, id: id)),
+  MiniButton('Delete', () => removeItem(context, collection, id)),
+];
 
 class TaskRow extends StatelessWidget {
   const TaskRow(this.task, {super.key});

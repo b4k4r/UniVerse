@@ -62,7 +62,11 @@ class Services {
     await store.load();
     final auth = AuthService(client.auth);
     final files = FileService(
-        store: store, blobs: SupabaseBlobStore(client), cacheDir: cacheDir, userId: () => auth.userId);
+      store: store,
+      blobs: SupabaseBlobStore(client),
+      cacheDir: cacheDir,
+      userId: () => auth.userId,
+    );
     final remote = SupabaseRemote(client, readCached: (id) => files.bytes(id));
     final sync = SyncEngine(store, remote);
     final feed = FeedService(client, store, cacheDir);
@@ -127,11 +131,13 @@ class Services {
     }
     _periodic?.cancel();
     _periodic = Timer.periodic(const Duration(minutes: 5), (_) => unawaited(sync.sync()));
-    unawaited(sync.sync().then((_) {
-      // First sign-in: profile without university → complete profile (upgrade.js init()).
-      if (store.profile.universityId == null) nav.go(P.profile);
-      reminders.schedule();
-    }));
+    unawaited(
+      sync.sync().then((_) {
+        // First sign-in: profile without university → complete profile (upgrade.js init()).
+        if (store.profile.universityId == null) nav.go(P.profile);
+        reminders.schedule();
+      }),
+    );
     unawaited(feed.load());
   }
 
@@ -189,8 +195,7 @@ class AppScope extends InheritedNotifier<Listenable> {
   AppScope({super.key, required this.services, required super.child}) : super(notifier: services.changes);
   final Services services;
 
-  static Services of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppScope>()!.services;
+  static Services of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!.services;
 }
 
 extension ServicesX on BuildContext {

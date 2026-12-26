@@ -50,7 +50,9 @@ void main() {
 
   test('budget falls back to default budget', () async {
     final s = await memoryStore();
-    await s.saveProfile({'prefs': {'default_budget': 15000}});
+    await s.saveProfile({
+      'prefs': {'default_budget': 15000},
+    });
     expect(s.budgetFor('2026-12'), 15000);
     await s.save(T.budgets, {'month': '2026-12', 'amount': 9000});
     expect(s.budgetFor('2026-12'), 9000);

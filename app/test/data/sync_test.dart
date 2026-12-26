@@ -91,7 +91,14 @@ void main() {
     final order = <String>[];
     final r = _RecordingRemote(order);
     await s.save(T.notes, {'title': 'n', 'file_id': 'f1'});
-    await s.save(T.files, {'id': 'f1', 'path': 'me/f1', 'name': 'a.pdf', 'mime': 'application/pdf', 'size': 1, 'kind': 'notes'});
+    await s.save(T.files, {
+      'id': 'f1',
+      'path': 'me/f1',
+      'name': 'a.pdf',
+      'mime': 'application/pdf',
+      'size': 1,
+      'kind': 'notes',
+    });
     await engine(s, r).sync();
     expect(order.first, T.files);
   });

@@ -60,8 +60,13 @@ class SupabaseRemote implements RemoteApi {
       case 'storage.upload':
         final bytes = await readCached(payload['file_id'] as String);
         if (bytes == null) return; // cache cleared: nothing left to upload
-        await client.storage.from(bucket).uploadBinary(payload['path'] as String, bytes,
-            fileOptions: FileOptions(contentType: payload['mime'] as String, upsert: true));
+        await client.storage
+            .from(bucket)
+            .uploadBinary(
+              payload['path'] as String,
+              bytes,
+              fileOptions: FileOptions(contentType: payload['mime'] as String, upsert: true),
+            );
       case 'storage.remove':
         await client.storage.from(bucket).remove([payload['path'] as String]);
       case 'feed.unpublish':

@@ -98,16 +98,18 @@ class SqliteLocalDb implements LocalDb {
   Future<List<LocalRow>> loadAll() async {
     final rows = await _db.query('records');
     return rows
-        .map((r) => LocalRow(r['tbl'] as String, jsonDecode(r['data'] as String) as Rec,
-            pending: r['pending'] == 1))
+        .map((r) => LocalRow(r['tbl'] as String, jsonDecode(r['data'] as String) as Rec, pending: r['pending'] == 1))
         .toList();
   }
 
   /// Writes a row changed on this device; it will be pushed on next sync.
   @override
-  Future<void> putLocal(String table, Rec data) => _db.insert(
-      'records', {'tbl': table, 'id': data['id'], 'data': jsonEncode(data), 'pending': 1},
-      conflictAlgorithm: ConflictAlgorithm.replace);
+  Future<void> putLocal(String table, Rec data) => _db.insert('records', {
+    'tbl': table,
+    'id': data['id'],
+    'data': jsonEncode(data),
+    'pending': 1,
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 
   /// Writes a row received from the server, unless a local edit is pending
   /// (the local edit wins and will overwrite the server on push).
@@ -115,11 +117,19 @@ class SqliteLocalDb implements LocalDb {
   @override
   Future<bool> putRemote(String table, Rec data) async {
     return _db.transaction((txn) async {
-      final existing = await txn.query('records',
-          columns: ['pending'], where: 'tbl = ? AND id = ?', whereArgs: [table, data['id']]);
+      final existing = await txn.query(
+        'records',
+        columns: ['pending'],
+        where: 'tbl = ? AND id = ?',
+        whereArgs: [table, data['id']],
+      );
       if (existing.isNotEmpty && existing.first['pending'] == 1) return false;
-      await txn.insert('records', {'tbl': table, 'id': data['id'], 'data': jsonEncode(data), 'pending': 0},
-          conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.insert('records', {
+        'tbl': table,
+        'id': data['id'],
+        'data': jsonEncode(data),
+        'pending': 0,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       return true;
     });
   }
@@ -137,11 +147,19 @@ class SqliteLocalDb implements LocalDb {
   @override
   Future<bool> markSynced(String table, Rec sent, Rec server) async {
     return _db.transaction((txn) async {
-      final cur = await txn.query('records',
-          columns: ['data'], where: 'tbl = ? AND id = ?', whereArgs: [table, sent['id']]);
+      final cur = await txn.query(
+        'records',
+        columns: ['data'],
+        where: 'tbl = ? AND id = ?',
+        whereArgs: [table, sent['id']],
+      );
       if (cur.isEmpty || cur.first['data'] != jsonEncode(sent)) return false;
-      await txn.update('records', {'data': jsonEncode(server), 'pending': 0},
-          where: 'tbl = ? AND id = ?', whereArgs: [table, sent['id']]);
+      await txn.update(
+        'records',
+        {'data': jsonEncode(server), 'pending': 0},
+        where: 'tbl = ? AND id = ?',
+        whereArgs: [table, sent['id']],
+      );
       return true;
     });
   }
@@ -164,11 +182,13 @@ class SqliteLocalDb implements LocalDb {
   Future<List<({int seq, String kind, Map<String, dynamic> payload})>> ops() async {
     final r = await _db.query('ops', orderBy: 'seq');
     return r
-        .map((o) => (
-              seq: o['seq'] as int,
-              kind: o['kind'] as String,
-              payload: jsonDecode(o['payload'] as String) as Map<String, dynamic>,
-            ))
+        .map(
+          (o) => (
+            seq: o['seq'] as int,
+            kind: o['kind'] as String,
+            payload: jsonDecode(o['payload'] as String) as Map<String, dynamic>,
+          ),
+        )
         .toList();
   }
 

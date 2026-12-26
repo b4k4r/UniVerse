@@ -56,8 +56,7 @@ enum UvTone {
   final Color color;
   final String label;
 
-  static UvTone parse(String? v) =>
-      UvTone.values.firstWhere((t) => t.name == v, orElse: () => UvTone.lav);
+  static UvTone parse(String? v) => UvTone.values.firstWhere((t) => t.name == v, orElse: () => UvTone.lav);
 }
 
 /// Expense chart colours (`colorHex` in app.js).

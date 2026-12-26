@@ -66,8 +66,14 @@ List<PlannedReminder> planReminders(AppStore store, DateTime now) {
       var diff = (c.weekday - now.weekday) % 7;
       var when = day.add(Duration(days: diff, minutes: alert < 0 ? 0 : alert));
       if (!when.isAfter(now)) when = when.add(const Duration(days: 7));
-      out.add(PlannedReminder('class:${c.id}', when, '${store.subjectName(c.subjectId)} starts at ${fmtTime(c.start)}',
-          weekly: true));
+      out.add(
+        PlannedReminder(
+          'class:${c.id}',
+          when,
+          '${store.subjectName(c.subjectId)} starts at ${fmtTime(c.start)}',
+          weekly: true,
+        ),
+      );
     }
   }
   out.sort((a, b) => a.when.compareTo(b.when));
@@ -117,8 +123,7 @@ class Reminders extends ChangeNotifier {
       notifyListeners();
       return 'Phone alerts turned off';
     }
-    final android =
-        _plugin!.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin!.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     final granted = await android?.requestNotificationsPermission() ?? true;
     if (!granted) return 'Notifications permission was not granted.';
     enabled = true;
@@ -138,8 +143,13 @@ class Reminders extends ChangeNotifier {
     if (!_ready || !enabled) return;
     await _plugin!.cancelAllPendingNotifications();
     const details = NotificationDetails(
-      android: AndroidNotificationDetails('reminders', 'Reminders',
-          channelDescription: 'Deadlines, events and classes', importance: Importance.high, priority: Priority.high),
+      android: AndroidNotificationDetails(
+        'reminders',
+        'Reminders',
+        channelDescription: 'Deadlines, events and classes',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
     );
     for (final r in planReminders(store, DateTime.now())) {
       await _plugin!.zonedSchedule(

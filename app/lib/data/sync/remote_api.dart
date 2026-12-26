@@ -23,5 +23,13 @@ abstract class RemoteApi {
 /// Columns a student may write on `profiles` (mirrors the column grants in
 /// the migration). Anything else is stripped before pushing.
 const profileWritableColumns = [
-  'name', 'semester', 'degree', 'university_id', 'phone', 'birthday', 'avatar_path', 'currency', 'prefs',
+  'name',
+  'semester',
+  'degree',
+  'university_id',
+  'phone',
+  'birthday',
+  'avatar_path',
+  'currency',
+  'prefs',
 ];

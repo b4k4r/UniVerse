@@ -30,7 +30,8 @@ class UniVerseApp extends StatelessWidget {
           theme: buildTheme(),
           home: ListenableBuilder(
             listenable: services.auth,
-            builder: (context, _) => services.auth.signedIn && !services.auth.recovering ? const Shell() : const SignInScreen(),
+            builder: (context, _) =>
+                services.auth.signedIn && !services.auth.recovering ? const Shell() : const SignInScreen(),
           ),
         ),
       ),

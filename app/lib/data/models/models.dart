@@ -31,8 +31,24 @@ abstract final class T {
 
   /// Tables synced with the generic upsert path (profiles is special-cased).
   static const synced = [
-    subjects, classes, tasks, files, doubts, notes, marks, expenses, budgets, events,
-    groups, polls, lost, friends, bucket, memories, sessions, suggestions,
+    subjects,
+    classes,
+    tasks,
+    files,
+    doubts,
+    notes,
+    marks,
+    expenses,
+    budgets,
+    events,
+    groups,
+    polls,
+    lost,
+    friends,
+    bucket,
+    memories,
+    sessions,
+    suggestions,
   ];
 }
 
@@ -134,8 +150,7 @@ extension type Poll(Rec m) {
   String get id => m['id'];
   String get title => _s(m['title']);
   String get optionsText => _s(m['options_text']);
-  List<String> get options =>
-      optionsText.split('\n').map((o) => o.trim()).where((o) => o.isNotEmpty).toList();
+  List<String> get options => optionsText.split('\n').map((o) => o.trim()).where((o) => o.isNotEmpty).toList();
   Map<String, dynamic> get votes => (m['votes'] as Map?)?.cast<String, dynamic>() ?? {};
   int votesFor(int i) => _n(votes['$i']).toInt();
 }

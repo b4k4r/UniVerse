@@ -17,29 +17,106 @@ import 'package:universe/core/utils/format.dart';
 import 'package:universe/data/models/models.dart';
 
 const pages = [
-  'home', 'study', 'planner', 'campus', 'more', 'subjects', 'timetable', 'tasks', 'exams', 'doubts', 'notes',
-  'marks', 'timer', 'calculator', 'budget', 'games', 'bucket', 'memories', 'profile', 'events', 'groups', 'polls',
-  'lost', 'friends', 'shared', 'notices', 'suggestions',
+  'home',
+  'study',
+  'planner',
+  'campus',
+  'more',
+  'subjects',
+  'timetable',
+  'tasks',
+  'exams',
+  'doubts',
+  'notes',
+  'marks',
+  'timer',
+  'calculator',
+  'budget',
+  'games',
+  'bucket',
+  'memories',
+  'profile',
+  'events',
+  'groups',
+  'polls',
+  'lost',
+  'friends',
+  'shared',
+  'notices',
+  'suggestions',
 ];
 
 /// legacy app.js `seed()`.
 Future<void> legacySeed(Services s) async {
   final st = s.store;
-  await st.saveProfile({'name': 'Student', 'semester': 'Semester 1', 'university_id': 'ucp-bs', 'degree': 'BSCS',
-    'prefs': {...st.profile.prefs, 'default_budget': 15000}});
+  await st.saveProfile({
+    'name': 'Student',
+    'semester': 'Semester 1',
+    'university_id': 'ucp-bs',
+    'degree': 'BSCS',
+    'prefs': {...st.profile.prefs, 'default_budget': 15000},
+  });
   final e = await st.save(T.subjects, {'name': 'Electronics', 'teacher': '', 'color': 'lav'});
   final p = await st.save(T.subjects, {'name': 'Programming', 'teacher': '', 'color': 'blue'});
   final c = await st.save(T.subjects, {'name': 'Calculus', 'teacher': '', 'color': 'sage'});
   final day = DateTime.now().weekday;
-  await st.save(T.classes, {'subject_id': e['id'], 'weekday': day, 'start_time': '09:00', 'end_time': '10:00', 'room': 'E-204'});
-  await st.save(T.classes, {'subject_id': p['id'], 'weekday': day, 'start_time': '11:00', 'end_time': '12:00', 'room': 'C-101'});
-  await st.save(T.tasks, {'type': 'Class', 'title': 'Review circuit diagrams', 'subject_id': e['id'], 'due_date': offsetDate(1), 'done': false});
-  await st.save(T.tasks, {'type': 'Assignment', 'title': 'Programming practice', 'subject_id': p['id'], 'due_date': offsetDate(3), 'done': false});
-  await st.save(T.tasks, {'type': 'Quiz', 'title': 'Prepare for calculus quiz', 'subject_id': c['id'], 'due_date': offsetDate(2), 'done': false});
-  await st.save(T.tasks, {'type': 'Exam', 'title': 'Electronics midterm', 'subject_id': e['id'], 'due_date': offsetDate(9), 'done': false});
-  await st.save(T.doubts, {'title': 'How does a transistor work?', 'subject_id': e['id'], 'answer': '', 'done': false, 'asked_on': today()});
+  await st.save(T.classes, {
+    'subject_id': e['id'],
+    'weekday': day,
+    'start_time': '09:00',
+    'end_time': '10:00',
+    'room': 'E-204',
+  });
+  await st.save(T.classes, {
+    'subject_id': p['id'],
+    'weekday': day,
+    'start_time': '11:00',
+    'end_time': '12:00',
+    'room': 'C-101',
+  });
+  await st.save(T.tasks, {
+    'type': 'Class',
+    'title': 'Review circuit diagrams',
+    'subject_id': e['id'],
+    'due_date': offsetDate(1),
+    'done': false,
+  });
+  await st.save(T.tasks, {
+    'type': 'Assignment',
+    'title': 'Programming practice',
+    'subject_id': p['id'],
+    'due_date': offsetDate(3),
+    'done': false,
+  });
+  await st.save(T.tasks, {
+    'type': 'Quiz',
+    'title': 'Prepare for calculus quiz',
+    'subject_id': c['id'],
+    'due_date': offsetDate(2),
+    'done': false,
+  });
+  await st.save(T.tasks, {
+    'type': 'Exam',
+    'title': 'Electronics midterm',
+    'subject_id': e['id'],
+    'due_date': offsetDate(9),
+    'done': false,
+  });
+  await st.save(T.doubts, {
+    'title': 'How does a transistor work?',
+    'subject_id': e['id'],
+    'answer': '',
+    'done': false,
+    'asked_on': today(),
+  });
   await st.save(T.marks, {'subject_id': e['id'], 'type': 'Quiz', 'title': 'Quiz 1', 'earned': 17, 'total': 20});
-  await st.save(T.marks, {'subject_id': e['id'], 'type': 'Assignment', 'title': 'Assignment 1', 'earned': 18, 'total': 20});
+  await st.save(T.marks, {
+    'subject_id': e['id'],
+    'type': 'Assignment',
+    'title': 'Assignment 1',
+    'earned': 18,
+    'total': 20,
+  });
 }
 
 void main() {

@@ -36,14 +36,22 @@ class EditorConf {
   final String? fileKind;
 }
 
-EditorField _f(String name, String label, String column,
-        {FieldType type = FieldType.text, List<(String, String)> options = const [], bool required = true}) =>
-    EditorField(FieldSpec(name, label, type: type, options: options, required: required), column);
+EditorField _f(
+  String name,
+  String label,
+  String column, {
+  FieldType type = FieldType.text,
+  List<(String, String)> options = const [],
+  bool required = true,
+}) => EditorField(FieldSpec(name, label, type: type, options: options, required: required), column);
 
 List<(String, String)> _opts(List<String> xs) => [for (final x in xs) (x, x)];
 
 /// `subjectOptions()`.
-List<(String, String)> subjectOptions(Services s) => [('', 'General'), for (final x in s.store.subjects) (x.id, x.name)];
+List<(String, String)> subjectOptions(Services s) => [
+  ('', 'General'),
+  for (final x in s.store.subjects) (x.id, x.name),
+];
 
 EditorField _subject(Services s, {bool required = false}) =>
     _f('subject', 'Subject', 'subject_id', type: FieldType.select, options: subjectOptions(s), required: required);
@@ -58,8 +66,13 @@ final Map<String, EditorConf> editors = {
     fields: (s) => [
       _f('name', 'Subject name', 'name'),
       _f('teacher', 'Teacher', 'teacher', required: false),
-      _f('color', 'Subject colour', 'color',
-          type: FieldType.select, options: [for (final t in UvTone.values) (t.name, t.label)]),
+      _f(
+        'color',
+        'Subject colour',
+        'color',
+        type: FieldType.select,
+        options: [for (final t in UvTone.values) (t.name, t.label)],
+      ),
     ],
   ),
   'classes': EditorConf(
@@ -124,8 +137,13 @@ final Map<String, EditorConf> editors = {
     fields: (s) => [
       _subject(s),
       _f('title', 'Assessment name', 'title'),
-      _f('type', 'Assessment type', 'type',
-          type: FieldType.select, options: _opts(['Quiz', 'Assignment', 'Midterm', 'Final', 'Other'])),
+      _f(
+        'type',
+        'Assessment type',
+        'type',
+        type: FieldType.select,
+        options: _opts(['Quiz', 'Assignment', 'Midterm', 'Final', 'Other']),
+      ),
       _f('earned', 'Marks earned', 'earned', type: FieldType.number),
       _f('total', 'Maximum marks', 'total', type: FieldType.number),
     ],
@@ -301,7 +319,10 @@ Future<void> removeItem(BuildContext context, String collection, String id) asyn
   final s = context.svc;
   final conf = editors[collection]!;
   final shared = _publishable.containsKey(collection);
-  final ok = await confirmDialog(context, shared ? 'Delete the item and remove its shared listing?' : 'Delete this item?');
+  final ok = await confirmDialog(
+    context,
+    shared ? 'Delete the item and remove its shared listing?' : 'Delete this item?',
+  );
   if (!ok) return;
   final row = s.store.row(conf.table, id);
   if (row == null) return;

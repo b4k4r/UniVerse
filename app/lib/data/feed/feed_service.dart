@@ -70,7 +70,8 @@ class FeedService extends ChangeNotifier {
     String summary;
     switch (kind) {
       case 'classes':
-        summary = '${weekdayName((x['weekday'] as num).toInt())} · ${fmtTime(x['start_time'])}–${fmtTime(x['end_time'])}';
+        summary =
+            '${weekdayName((x['weekday'] as num).toInt())} · ${fmtTime(x['start_time'])}–${fmtTime(x['end_time'])}';
       case 'lost':
         final contact = (x['contact'] as String?) ?? '';
         summary = '${x['status']} · ${x['location']} · ${x['details'] ?? ''}${contact.isNotEmpty ? ' · $contact' : ''}';

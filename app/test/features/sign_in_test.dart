@@ -11,7 +11,12 @@ Future<Services> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   final s = await testServices();
-  await tester.pumpWidget(AppScope(services: s, child: MaterialApp(theme: buildTheme(), home: const SignInScreen())));
+  await tester.pumpWidget(
+    AppScope(
+      services: s,
+      child: MaterialApp(theme: buildTheme(), home: const SignInScreen()),
+    ),
+  );
   await tester.pumpAndSettle();
   return s;
 }

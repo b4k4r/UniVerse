@@ -112,7 +112,11 @@ void main() {
     final client = Supabase.instance.client;
     final noteBody = utf8.encode('Ohm: V = IR\n');
     pickFile = () async => PickedFile(
-        name: 'ohm.txt', mime: 'text/plain', size: noteBody.length, read: () async => Uint8List.fromList(noteBody));
+      name: 'ohm.txt',
+      mime: 'text/plain',
+      size: noteBody.length,
+      read: () async => Uint8List.fromList(noteBody),
+    );
 
     await t.pumpWidget(UniVerseApp(services: s));
 
@@ -196,8 +200,11 @@ void main() {
 
     // Same local store, but a server that refuses connections (real Android
     // SocketException, not a fake).
-    final dead = SupabaseClient('http://10.0.2.2:1', Env.supabaseAnonKey,
-        authOptions: const AuthClientOptions(autoRefreshToken: false));
+    final dead = SupabaseClient(
+      'http://10.0.2.2:1',
+      Env.supabaseAnonKey,
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+    );
     final offline = SyncEngine(s.store, SupabaseRemote(dead, readCached: (_) async => null));
 
     // Let syncs already scheduled by the profile save run first, then keep the

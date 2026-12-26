@@ -93,12 +93,20 @@ void main() {
   group('prepareUpload (upload rules port)', () {
     test('rejects wrong types with legacy messages', () async {
       final c = FakeCodec();
-      expect(() => prepareUpload(picked('a.pdf', 'application/pdf', 10), 'memories', c),
-          throwsA(isA<UserError>().having((e) => e.message, 'm', 'Use a JPG, PNG or WebP image.')));
-      expect(() => prepareUpload(picked('a.doc', 'application/msword', 10), 'notes', c),
-          throwsA(isA<UserError>().having((e) => e.message, 'm', 'Use a JPG, PNG or WebP image, PDF or plain text file.')));
-      expect(() => prepareUpload(picked('a.pdf', 'application/pdf', 13 * 1024 * 1024), 'notes', c),
-          throwsA(isA<UserError>().having((e) => e.message, 'm', 'PDF and text files must be 12 MB or smaller.')));
+      expect(
+        () => prepareUpload(picked('a.pdf', 'application/pdf', 10), 'memories', c),
+        throwsA(isA<UserError>().having((e) => e.message, 'm', 'Use a JPG, PNG or WebP image.')),
+      );
+      expect(
+        () => prepareUpload(picked('a.doc', 'application/msword', 10), 'notes', c),
+        throwsA(
+          isA<UserError>().having((e) => e.message, 'm', 'Use a JPG, PNG or WebP image, PDF or plain text file.'),
+        ),
+      );
+      expect(
+        () => prepareUpload(picked('a.pdf', 'application/pdf', 13 * 1024 * 1024), 'notes', c),
+        throwsA(isA<UserError>().having((e) => e.message, 'm', 'PDF and text files must be 12 MB or smaller.')),
+      );
     });
     test('PDF passes through unchanged', () async {
       final f = await prepareUpload(picked('notes.pdf', 'application/pdf', 1000), 'notes', FakeCodec());
@@ -135,7 +143,11 @@ void main() {
       expect(plan[0].when, DateTime(2026, 12, 26, 8));
       expect(plan[2].when, DateTime(2026, 12, 28, 8, 30));
       expect(plan[2].weekly, isTrue);
-      await s.saveProfile({'prefs': {'notifications': {'tasks': false, 'events': false}}});
+      await s.saveProfile({
+        'prefs': {
+          'notifications': {'tasks': false, 'events': false},
+        },
+      });
       expect(planReminders(s, now), isEmpty);
     });
     test('item due today after 8 AM is reminded shortly', () async {

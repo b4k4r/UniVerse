@@ -91,7 +91,10 @@ class SyncEngine extends ChangeNotifier {
     for (final r in pending) {
       final Rec server;
       if (r.table == T.profiles) {
-        final changes = {for (final k in profileWritableColumns) if (r.data.containsKey(k)) k: r.data[k]};
+        final changes = {
+          for (final k in profileWritableColumns)
+            if (r.data.containsKey(k)) k: r.data[k],
+        };
         server = {...r.data, ...await remote.updateProfile(changes)};
       } else {
         server = await remote.upsert(r.table, r.data);
@@ -108,9 +111,7 @@ class SyncEngine extends ChangeNotifier {
     for (final table in T.synced) {
       var cursor = await store.db.getMeta('cursor:$table');
       while (true) {
-        final since = cursor == null
-            ? null
-            : DateTime.parse(cursor).subtract(_overlap).toUtc().toIso8601String();
+        final since = cursor == null ? null : DateTime.parse(cursor).subtract(_overlap).toUtc().toIso8601String();
         final rows = await remote.changedSince(table, since);
         String? newest = cursor;
         for (final row in rows) {

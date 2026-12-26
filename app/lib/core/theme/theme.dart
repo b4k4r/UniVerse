@@ -4,15 +4,29 @@ import 'tokens.dart';
 
 /// Text styles from style.css (base font-size 16px; mobile breakpoint values).
 abstract final class UvText {
-  static const _base = TextStyle(fontFamily: 'Inter', color: UvColors.ink, fontSize: 16, height: 1.25, letterSpacing: 0);
+  static const _base = TextStyle(
+    fontFamily: 'Inter',
+    color: UvColors.ink,
+    fontSize: 16,
+    height: 1.25,
+    letterSpacing: 0,
+  );
 
   /// `.hero h1` on mobile: 1.85rem.
   static final heroTitle = _base.copyWith(
-      fontSize: 29.6, height: 1.16, letterSpacing: -0.045 * 29.6, fontWeight: FontWeight.w700);
+    fontSize: 29.6,
+    height: 1.16,
+    letterSpacing: -0.045 * 29.6,
+    fontWeight: FontWeight.w700,
+  );
 
   /// `.subhead h1` on mobile: 1.6rem.
   static final pageTitle = _base.copyWith(
-      fontSize: 25.6, height: 1.16, letterSpacing: -0.045 * 25.6, fontWeight: FontWeight.w700);
+    fontSize: 25.6,
+    height: 1.16,
+    letterSpacing: -0.045 * 25.6,
+    fontWeight: FontWeight.w700,
+  );
 
   /// `h2` 1.28rem.
   static final h2 = _base.copyWith(fontSize: 20.5, letterSpacing: -0.025 * 20.5, fontWeight: FontWeight.w700);
@@ -80,11 +94,17 @@ ThemeData buildTheme() {
       isDense: true,
       contentPadding: const EdgeInsets.all(11),
       border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: UvColors.inputBorder)),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: UvColors.inputBorder),
+      ),
       enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: UvColors.inputBorder)),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: UvColors.inputBorder),
+      ),
       focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: UvColors.indigo, width: 2)),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: UvColors.indigo, width: 2),
+      ),
     ),
     textSelectionTheme: const TextSelectionThemeData(cursorColor: UvColors.indigo),
   );

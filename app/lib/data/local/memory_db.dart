@@ -33,8 +33,10 @@ class MemoryLocalDb implements LocalDb {
   }
 
   @override
-  Future<List<LocalRow>> pending() async =>
-      [for (final e in _rows.entries) if (e.value.pending) _row(e.key, e.value)];
+  Future<List<LocalRow>> pending() async => [
+    for (final e in _rows.entries)
+      if (e.value.pending) _row(e.key, e.value),
+  ];
 
   @override
   Future<bool> markSynced(String table, Rec sent, Rec server) async {
@@ -56,9 +58,8 @@ class MemoryLocalDb implements LocalDb {
 
   @override
   Future<List<({int seq, String kind, Map<String, dynamic> payload})>> ops() async => [
-        for (final o in _ops)
-          (seq: o.seq, kind: o.kind, payload: jsonDecode(o.payload) as Map<String, dynamic>),
-      ];
+    for (final o in _ops) (seq: o.seq, kind: o.kind, payload: jsonDecode(o.payload) as Map<String, dynamic>),
+  ];
 
   @override
   Future<void> removeOp(int seq) async => _ops.removeWhere((o) => o.seq == seq);
